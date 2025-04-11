@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Green Acres Farm - About Us</title>
+  <link rel="stylesheet" href="../static/css/style.css">
+  <link rel="stylesheet" href="../static/css/about.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <div id="navbar-placeholder"></div>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Rooted in Nature, Growing for the Future</h1>
+      <p>Sustainable farming practices that nourish our community and protect our planet</p>
+      <a href="#about-section" class="cta-button">Learn Our Story</a>
+    </div>
+  </section>
+
+  <!-- About Us Section -->
+  <section id="about-section" class="about-section">
+    <div class="container">
+      <div class="about-image">
+        <img src="https://images.unsplash.com/photo-1500937386664-56d1dfef3854?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Farmer working in the field">
+      </div>
+      <div class="about-content">
+        <h2>Our Story</h2>
+        <p>Founded in 2025, Green Acres Farm began with a simple mission: to grow organic produce while preserving the land for future generations. What started as a small family operation has grown into a community hub where sustainable farming meets education and connection.</p>
+        
+        <div class="values">
+          <h3>Our Values</h3>
+          <div class="value-item">
+            <h4>Sustainability</h4>
+            <p>We implement regenerative farming practices that improve soil health, conserve water, and reduce our carbon footprint.</p>
+          </div>
+          <div class="value-item">
+            <h4>Organic Farming</h4>
+            <p>We grow without synthetic pesticides or fertilizers, ensuring our produce is as natural and nutritious as possible.</p>
+          </div>
+          <div class="value-item">
+            <h4>Community Involvement</h4>
+            <p>We believe in the power of community. Through farm tours, workshops, and volunteer programs, we connect people with the land.</p>
+          </div>
+        </div>
+        
+        <div class="quote">
+          <blockquote>
+            "The best fertilizer is the farmer's shadow. We work with nature, not against it, to create abundance for our community."
+          </blockquote>
+          <cite>- Sarah Johnson, Founder</cite>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Team Section -->
+  <section class="team-section">
+    <div class="container">
+      <h2>Meet Our Team</h2>
+      <div class="team-grid">
+        
+        <div class="team-card">
+          <div class="team-image">
+            <img src="../static/images/satya.jpg" alt="Satya Prakash">
+          </div>
+          <h3>Satya Prakash</h3>
+          <p class="role">Founder & Farm Director</p>
+          <p class="bio">With over 20 years of farming experience, Sarah leads our farm with passion and expertise in sustainable agriculture.</p>
+        </div>
+        
+        <div class="team-card">
+          <div class="team-image">
+            <img src="../static/images/krishna2.jpg" alt="Krishna Pal">
+          </div>
+          <h3>Krishna Pal</h3>
+          <p class="role">Agricultural Specialist</p>
+          <p class="bio">Michael brings innovative farming techniques to Green Acres, specializing in crop rotation and pest management.</p>
+        </div>
+        
+        <div class="team-card">
+          <div class="team-image">
+            <img src="../static/images/harshit.jpg"" alt="Harshit Sharma">
+          </div>
+          <h3>Harshit Sharma</h3>
+          <p class="role">Community Outreach</p>
+          <p class="bio">Elena connects our farm with the community through educational programs and local partnerships.</p>
+        </div>
+
+        <div class="team-card">
+          <div class="team-image">
+            <img src="../static/images/shivika.jpg" alt="Shivika Kulshrestha">
+          </div>
+          <h3>Shivika Kulshrestha</h3>
+          <p class="role">Sustainability Coordinator</p>
+          <p class="bio">David oversees our environmental initiatives and ensures our farming practices meet the highest sustainability standards.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <div id="footer-placeholder"></div>
+  
+  <script src="../static/js/navbar.js"></script>
+  <script>
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelector(this.getAttribute('href')).scrollIntoView({
+          behavior: 'smooth'
+        });
+      });
+    });
+
+    // Fade-in animation for sections
+    const observerOptions = {
+      root: null,
+      rootMargin: '0px',
+      threshold: 0.1
+    };
+
+    const observer = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('section').forEach(section => {
+      section.classList.add('fade-in');
+      observer.observe(section);
+    });
+  </script>
+</body>
+</html>
