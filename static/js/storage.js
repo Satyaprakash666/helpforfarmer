@@ -18,8 +18,6 @@ async function initMap() {
         ]
     });
 }
-
-// Create star rating HTML
 function getStarRating(rating) {
     if (rating === 'No rating') return '<span class="no-rating">No ratings yet</span>';
     
@@ -29,17 +27,12 @@ function getStarRating(rating) {
     
     let starsHtml = '';
     
-    // Full stars
     for (let i = 0; i < fullStars; i++) {
         starsHtml += '<span class="star full">★</span>';
     }
-    
-    // Half star
     if (halfStar) {
         starsHtml += '<span class="star half">★</span>';
     }
-    
-    // Empty stars
     for (let i = 0; i < emptyStars; i++) {
         starsHtml += '<span class="star empty">☆</span>';
     }
@@ -47,7 +40,6 @@ function getStarRating(rating) {
     return `<div class="rating">${starsHtml} <span class="rating-value">(${rating})</span></div>`;
 }
 
-// Wait for the DOM to load
 document.addEventListener('DOMContentLoaded', function() {
     const form = document.getElementById('pincodeForm');
     
@@ -56,11 +48,19 @@ document.addEventListener('DOMContentLoaded', function() {
         const pincode = document.getElementById('pincode').value;
         const radius = document.getElementById('radius')?.value || 10;
         
-        // Show loading state
-        document.getElementById('result').innerHTML = '<div class="loading">Searching...</div>';
+        // Show loading spinner
+        const loadingContainer = document.createElement('div');
+        loadingContainer.className = 'loading-container';
+        loadingContainer.innerHTML = `
+            <div class="spinner"></div>
+            <p>Searching for cold storage facilities...</p>
+        `;
+        document.getElementById('result').innerHTML = '';
+        document.getElementById('result').appendChild(loadingContainer);
+        loadingContainer.style.display = 'block';
 
         try {
-            const res = await fetch('http://localhost:5000/get-cold-storage', {
+            const res = await fetch('https://helpforfarmer.onrender.com/get-cold-storage', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: `pincode=${pincode}&radius=${radius}`
@@ -70,10 +70,11 @@ document.addEventListener('DOMContentLoaded', function() {
             const resultDiv = document.getElementById('result');
 
             if (data.error) {
+                loadingContainer.style.display = 'none';
                 resultDiv.innerHTML = `<div class="error">${data.error}</div>`;
                 document.getElementById("map").style.display = "none";
             } else {
-                // Display the number of results found
+                loadingContainer.style.display = 'none';
                 const resultCount = data.cold_storage.length;
                 resultDiv.innerHTML = `
                     <h3>Found ${resultCount} Cold Storage Facilities${data.has_more ? ' (showing first ' + resultCount + ')' : ''} within ${radius}km:</h3>
@@ -82,11 +83,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 const bounds = new google.maps.LatLngBounds();
 
-                // Clear previous markers
                 markers.forEach(m => m.setMap(null));
                 markers = [];
 
-                // Sort facilities by rating (highest first)
                 data.cold_storage.sort((a, b) => {
                     const ratingA = typeof a.rating === 'number' ? a.rating : 0;
                     const ratingB = typeof b.rating === 'number' ? b.rating : 0;
@@ -126,7 +125,6 @@ document.addEventListener('DOMContentLoaded', function() {
                         }
                     });
                     
-                    // Add info window to marker
                     const infoContent = `
                         <div class="info-window">
                             <strong>${facility.name}</strong>

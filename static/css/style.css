@@ -9,7 +9,18 @@ body {
 }
 
 nav {
-  background-color: #38af3c; 
+  /* background-color: #38af3c;  */
+  /* background: linear-gradient(to right, #5fff72, #8afe7b, #1eff00); */
+  /* background: linear-gradient(to bottom, #38af3c, #88c057, #c2e59c); */
+  /* background: linear-gradient(to bottom, #39b93d, #299b31, #23852b);  */
+  /* background: linear-gradient(to bottom, #38af3c, #2d9949, #207f4f, #146653); */
+  /* background: linear-gradient(to bottom, #38af3c, #2a8a30); */
+  
+  background: linear-gradient(to bottom, #3abd3f, #0d8711);
+  /* background: linear-gradient(to bottom, #3fd344, #1a9422); */
+  
+
+
   box-shadow: 0 5px 8px rgba(0, 0, 0, 0.2);
   color: #fff;
   padding: 1rem 2rem;
@@ -42,7 +53,8 @@ nav {
     font-weight: bold;
     margin-right: -1rem;
     color: white;
-    background-color: #2d8a30;
+    /* background-color: #2d8a30; */
+    background: linear-gradient(to bottom, #0d8711, #3abd3f);
     padding: 8px 15px;
     text-decoration: none;
     cursor: pointer;
@@ -53,7 +65,8 @@ nav {
 }
 
 .AC:hover {
-    background-color: #ffffff;
+    /* background-color: #ffffff; */
+    background: linear-gradient(to bottom, #ffffff);
     color: black;
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);

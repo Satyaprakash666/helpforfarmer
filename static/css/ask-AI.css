@@ -10,13 +10,14 @@
   --dark-gray: #757575;
   --white: #ffffff;
   --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  --border-radius: 8px;
+  --border-radius: 12px;
   --transition: all 0.3s ease;
 }
 
 /* Add spacing to prevent navbar overlap */
 .page {
-  padding-top: 70px; /* Adjust this value based on your navbar height */
+  padding-top: 70px; 
+  font-family: 'Poppins', sans-serif;/* Adjust this value based on your navbar height */
 }
 
 .hero-section {
@@ -152,7 +153,8 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border-left-color: var(--primary-color);
+  /* border-left-color: var(--primary-color); */
+  border-top: 4px solid #38af3c;
   animation: spin 1s linear infinite;
   margin: 0 auto 15px;
 }

@@ -4,17 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Green Acres Farm - About Us</title>
-  <link rel="stylesheet" href="../static/css/style.css">
-  <link rel="stylesheet" href="../static/css/about.css">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/about.css') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-analytics.js"></script>
+  <script src="{{ url_for('static', filename='js/firebase.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
 </head>
 <body>
-  <!-- Navigation Bar -->
   <div id="navbar-placeholder"></div>
 
-  <!-- Hero Section -->
   <section class="hero">
     <div class="hero-content">
       <h1>Rooted in Nature, Growing for the Future</h1>
@@ -23,7 +28,6 @@
     </div>
   </section>
 
-  <!-- About Us Section -->
   <section id="about-section" class="about-section">
     <div class="container">
       <div class="about-image">
@@ -53,63 +57,20 @@
           <blockquote>
             "The best fertilizer is the farmer's shadow. We work with nature, not against it, to create abundance for our community."
           </blockquote>
-          <cite>- Sarah Johnson, Founder</cite>
+          <cite>- Satya Prakash Shrivastava, Founder</cite>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Team Section -->
-  <section class="team-section">
-    <div class="container">
-      <h2>Meet Our Team</h2>
-      <div class="team-grid">
-        
-        <div class="team-card">
-          <div class="team-image">
-            <img src="../static/images/satya.jpg" alt="Satya Prakash">
-          </div>
-          <h3>Satya Prakash</h3>
-          <p class="role">Founder & Farm Director</p>
-          <p class="bio">With over 20 years of farming experience, Sarah leads our farm with passion and expertise in sustainable agriculture.</p>
-        </div>
-        
-        <div class="team-card">
-          <div class="team-image">
-            <img src="../static/images/krishna2.jpg" alt="Krishna Pal">
-          </div>
-          <h3>Krishna Pal</h3>
-          <p class="role">Agricultural Specialist</p>
-          <p class="bio">Michael brings innovative farming techniques to Green Acres, specializing in crop rotation and pest management.</p>
-        </div>
-        
-        <div class="team-card">
-          <div class="team-image">
-            <img src="../static/images/harshit.jpg"" alt="Harshit Sharma">
-          </div>
-          <h3>Harshit Sharma</h3>
-          <p class="role">Community Outreach</p>
-          <p class="bio">Elena connects our farm with the community through educational programs and local partnerships.</p>
-        </div>
 
-        <div class="team-card">
-          <div class="team-image">
-            <img src="../static/images/shivika.jpg" alt="Shivika Kulshrestha">
-          </div>
-          <h3>Shivika Kulshrestha</h3>
-          <p class="role">Sustainability Coordinator</p>
-          <p class="bio">David oversees our environmental initiatives and ensures our farming practices meet the highest sustainability standards.</p>
-        </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- Footer -->
+
+  
+
   <div id="footer-placeholder"></div>
   
-  <script src="../static/js/navbar.js"></script>
   <script>
-    // Smooth scroll for anchor links
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
       anchor.addEventListener('click', function (e) {
         e.preventDefault();
@@ -119,7 +80,6 @@
       });
     });
 
-    // Fade-in animation for sections
     const observerOptions = {
       root: null,
       rootMargin: '0px',

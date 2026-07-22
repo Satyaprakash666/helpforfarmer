@@ -4,14 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HelpForFarmer - Home</title>
-  <link rel="stylesheet" href="../static/css/style.css">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}">
+  
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-analytics.js"></script>
+  <script src="{{ url_for('static', filename='js/firebase.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
 </head>
 <body>
-  <!-- Navigation Bar -->
   <div id="navbar-placeholder"></div>
   
-  <!-- Home Content -->
   <section class="page-home">
     <h1>Welcome to HelpForFarmer</h1>
     <p1>Your one-stop solution for farming assistance.</p>
@@ -19,7 +23,7 @@
 
   <section class="card-container">
     <div class="card" onclick="window.location.href='/tools'">
-        <img src="{{ url_for('static', filename='images/Comp4.jpg') }}" alt="New Farming Tools">
+        <img src="{{ url_for('static', filename='images/drone.jpg') }}" alt="New Farming Tools">
         <h3>New Farming Tools</h3>
         <p>Explore modern agricultural tools to improve efficiency.</p>
     </div>
@@ -47,9 +51,15 @@
         <h3>Ask From AI</h3>
         <p>Know detailed information about any plant or crop using AI.</p>
     </div>
+
+    <div class="card" onclick="window.location.href='/about'">
+      <img src="{{ url_for('static', filename='images/about.png') }}" alt="About Us">
+      <h3>About </h3>
+      <p>Learn more about our mission, team, and how we help farmers through technology.</p>
+    </div>
+  
 </section>
 
-  <!-- Footer -->
   <div id="footer-placeholder"></div>
   <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
   <script src="{{ url_for('static', filename='js/script.js') }}"></script>

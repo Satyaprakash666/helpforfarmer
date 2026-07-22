@@ -1,5 +1,6 @@
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    /* font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; */
+    font-family: 'Poppins', sans-serif;
     background-color: #f0f2f5;
     margin: 0;
     padding: 0;
@@ -98,28 +99,46 @@ h2 {
     max-height: none;
     -webkit-line-clamp: unset;
     line-clamp: unset;
+    margin-bottom: 30px;
 }
 
-.read-more-btn {
+.read-more-btn,
+.buy-now-btn {
     position: absolute;
     bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    background-color: #4a90e2;
+    width: 100px;             
+    height: 45px;              
+    display: flex;              /* Use flexbox for centering */
+    align-items: center;        /* Center vertically */
+    justify-content: center;    /* Center horizontally */
+    background-color: #38af3c;
     color: white;
+    text-decoration: none;
     border: none;
-    padding: 10px 20px;
     border-radius: 6px;
     font-size: 14px;
     font-weight: 500;
     cursor: pointer;
     transition: all 0.3s ease;
+    box-sizing: border-box;
+}
+
+.read-more-btn {
+    right: 20px;
     display: none;
 }
 
-.read-more-btn:hover {
-    background-color: #357abd;
+.buy-now-btn {
+    left: 20px;
 }
+
+.read-more-btn:hover,
+.buy-now-btn:hover {
+    background-color: #2d8c30;
+    transform: translateY(-2px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
 
 .loading {
     text-align: center;

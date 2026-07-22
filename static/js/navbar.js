@@ -1,13 +1,14 @@
-// Immediately log that the script is loaded
+firebase.auth().onAuthStateChanged((user) => {
+    console.log("Auth state changed. User:", user ? "Authenticated" : "Not authenticated");
+    if (!user) {
+        window.location.href = "https://helpforfarmer.onrender.com/";
+    } 
+});
 console.log('navbar.js loaded');
-
-// Function to handle page navigation
 function redirectToPage(url) {
     console.log('Redirecting to:', url);
-    // Update browser URL without reloading
     window.history.pushState({}, '', url);
     
-    // Add headers to ensure proper response
     const headers = new Headers({
         'Accept': 'text/html',
         'Content-Type': 'text/html'
@@ -16,7 +17,7 @@ function redirectToPage(url) {
     fetch(url, {
         method: 'GET',
         headers: headers,
-        credentials: 'same-origin'  // Include cookies if any
+        credentials: 'same-origin'
     })
     .then(response => {
         console.log('Response status:', response.status);
@@ -27,37 +28,29 @@ function redirectToPage(url) {
     })
     .then(html => {
         console.log('Received HTML response');
-        // Create a temporary div to parse the HTML
         const tempDiv = document.createElement('div');
         tempDiv.innerHTML = html;
         
-        // Get the main content container
         const mainContainer = document.querySelector('.container');
         
         if (mainContainer) {
-            // Find the new content in the fetched HTML
             const newContent = tempDiv.querySelector('.container');
             if (newContent) {
                 console.log('Updating content');
-                // Replace the content
                 mainContainer.innerHTML = newContent.innerHTML;
                 
-                // Re-initialize any page-specific scripts
                 if (url.includes('/tools')) {
                     console.log('Initializing tools page');
-                    // Initialize tools page
                     if (typeof loadTools === 'function') {
                         loadTools();
                     }
                 } else if (url.includes('/disease')) {
                     console.log('Initializing disease page');
-                    // Initialize disease page
                     if (typeof initDiseasePage === 'function') {
                         initDiseasePage();
                     }
                 }
                 
-                // Re-initialize the navbar and footer
                 loadNavbar();
                 loadFooter();
             } else {
@@ -69,7 +62,6 @@ function redirectToPage(url) {
     })
     .catch(error => {
         console.error('Error loading page:', error);
-        // If fetch fails, do a regular navigation
         window.location.href = url;
     });
 }
@@ -77,7 +69,7 @@ function redirectToPage(url) {
 // Function to load navbar HTML
 function loadNavbar() {
     console.log('Loading navbar HTML');
-    fetch("http://127.0.0.1:5000/navbar")
+    fetch("https://helpforfarmer.onrender.com/navbar")
         .then(response => {
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`);
@@ -93,22 +85,18 @@ function loadNavbar() {
             }
             navbarPlaceholder.innerHTML = data;
             console.log('Navbar HTML loaded, initializing dropdown');
-            // Initialize dropdown after navbar is loaded
             initDropdown();
-            // Add event listeners for navbar buttons
             setupNavButtons();
         })
         .catch(error => console.error("Error loading the navbar:", error));
 }
 
-// Function to setup navigation buttons
 function setupNavButtons() {
     console.log('Setting up navigation buttons');
     const navButtons = document.querySelectorAll('.button-nav');
     console.log('Found buttons:', navButtons.length);
     
     navButtons.forEach(button => {
-        // Remove any existing click listeners
         const newButton = button.cloneNode(true);
         button.parentNode.replaceChild(newButton, button);
         
@@ -117,8 +105,7 @@ function setupNavButtons() {
             const url = this.getAttribute('href');
             console.log('Button clicked, URL:', url);
             if (url) {
-                // Use window.location.href for full page reload
-                window.location.href = 'http://127.0.0.1:5000' + url;
+                window.location.href = 'https://helpforfarmer.onrender.com' + url;
             } else {
                 console.error('No URL found for button');
             }
@@ -126,10 +113,9 @@ function setupNavButtons() {
     });
 }
 
-// Function to load footer HTML
 function loadFooter() {
     console.log('Loading footer HTML');
-    fetch("http://127.0.0.1:5000/footer")
+    fetch("https://helpforfarmer.onrender.com/footer")
         .then(response => {
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`);
@@ -156,6 +142,8 @@ function initDropdown() {
     const accountButton = document.getElementById('account-button');
     const dropdown = document.getElementById('account-dropdown');
     const logoutButton = document.querySelector('.logout-button');
+    const userEmail = document.querySelector('.user-email');
+    const userName = document.querySelector('.user-name');
     
     console.log('Account button found:', accountButton);
     console.log('Dropdown found:', dropdown);
@@ -167,50 +155,86 @@ function initDropdown() {
     
     console.log('Account button and dropdown found');
     
-    // Toggle dropdown on button click
-    accountButton.addEventListener('click', function(e) {
+    firebase.auth().onAuthStateChanged((user) => {
+        if (user) {
+            if (userEmail) {
+                userEmail.textContent = user.email;
+            }
+            fetch('https://helpforfarmer.onrender.com/get_user', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ email: user.email })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.name && userName) {
+                    userName.textContent = data.name;
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching user data:', error);
+            });
+        }
+    });
+    
+    const newAccountButton = accountButton.cloneNode(true);
+    accountButton.parentNode.replaceChild(newAccountButton, accountButton);
+    
+    newAccountButton.addEventListener('click', function(e) {
         console.log('Account button clicked');
         e.stopPropagation();
         dropdown.classList.toggle('show');
         console.log('Dropdown show class toggled:', dropdown.classList.contains('show'));
     });
     
-    // Close dropdown when clicking outside
-    document.addEventListener('click', function(e) {
-        if (!dropdown.contains(e.target) && !accountButton.contains(e.target)) {
+    const newDocumentClickHandler = function(e) {
+        if (!dropdown.contains(e.target) && !newAccountButton.contains(e.target)) {
             dropdown.classList.remove('show');
             console.log('Dropdown closed - clicked outside');
         }
-    });
+    };
     
-    // Prevent dropdown from closing when clicking inside
+    document.removeEventListener('click', newDocumentClickHandler);
+    document.addEventListener('click', newDocumentClickHandler);
+    
     dropdown.addEventListener('click', function(e) {
         e.stopPropagation();
     });
     
-    // Handle logout button click
     if (logoutButton) {
-        logoutButton.addEventListener('click', function() {
+        const newLogoutButton = logoutButton.cloneNode(true);
+        logoutButton.parentNode.replaceChild(newLogoutButton, logoutButton);
+        
+        newLogoutButton.addEventListener('click', function() {
             console.log('Logout button clicked');
             dropdown.classList.remove('show');
-            // Add logout logic here
+            firebase.auth().signOut().then(() => {
+                window.location.href = '/';
+            }).catch((error) => {
+                console.error('Error signing out:', error);
+            });
         });
     }
-    
     console.log('Navbar dropdown initialized');
 }
 
-// Initialize when DOM is ready
 document.addEventListener("DOMContentLoaded", () => {
     console.log('DOM content loaded');
     loadNavbar();
     loadFooter();
 });
 
-// Also try to initialize when window loads
+window.addEventListener('popstate', () => {
+    console.log('Navigation state changed');
+    if (document.getElementById('account-button') && document.getElementById('account-dropdown')) {
+        initDropdown();
+    }
+});
+
 window.addEventListener('load', () => {
     console.log('Window loaded');
-    // If navbar is already loaded, initialize dropdown
     if (document.getElementById('account-button') && document.getElementById('account-dropdown')) {
         initDropdown();
     }

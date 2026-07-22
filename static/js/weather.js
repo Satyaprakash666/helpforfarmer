@@ -1,16 +1,21 @@
-// Replace with your OpenWeather API key
-const API_KEY = '2e34c1f2ffac6685e13f7ced9233cf55';
+let API_KEY;
+fetch('https://helpforfarmer.onrender.com/get-api-key')
+  .then(response => response.json())
+  .then(data => {
+    API_KEY = data.apiKey;
+})
+.catch(error => console.error('Error fetching API key:', error));
+
 const BASE_URL = 'https://api.openweathermap.org/data/2.5';
 
-// DOM Elements
 const cityInput = document.getElementById('cityInput');
 const searchBtn = document.getElementById('searchBtn');
+const locationBtn = document.getElementById('locationBtn');
 const errorContainer = document.getElementById('errorContainer');
 const loader = document.getElementById('loader');
 const currentWeather = document.getElementById('currentWeather');
 const forecast = document.getElementById('forecast');
 
-// Event Listeners
 searchBtn.addEventListener('click', () => {
     const city = cityInput.value.trim();
     if (city) {
@@ -27,16 +32,42 @@ cityInput.addEventListener('keypress', (e) => {
     }
 });
 
-// Fetch weather data
+// Add location button click handler
+locationBtn.addEventListener('click', () => {
+    showLoader();
+    hideError();
+    
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+                getWeatherByCoordinates(lat, lon);
+            },
+            (error) => {
+                console.error('Error getting location:', error);
+                showError();
+                hideLoader();
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 5000,
+                maximumAge: 0
+            }
+        );
+    } else {
+        alert('Geolocation is not supported by your browser');
+        hideLoader();
+    }
+});
+
 async function getWeatherData(city) {
     showLoader();
     hideError();
 
     try {
-        // Format city name to handle spaces correctly
         const formattedCity = encodeURIComponent(city.trim());
         
-        // Fetch current weather
         const weatherResponse = await fetch(
             `${BASE_URL}/weather?q=${formattedCity}&appid=${API_KEY}&units=metric`
         );
@@ -47,13 +78,11 @@ async function getWeatherData(city) {
 
         const weatherData = await weatherResponse.json();
 
-        // Fetch air quality data using coordinates
         const airQualityResponse = await fetch(
             `https://api.openweathermap.org/data/2.5/air_pollution?lat=${weatherData.coord.lat}&lon=${weatherData.coord.lon}&appid=${API_KEY}`
         );
         const airQualityData = await airQualityResponse.json();
 
-        // Fetch 5-day forecast
         const forecastResponse = await fetch(
             `${BASE_URL}/forecast?q=${formattedCity}&appid=${API_KEY}&units=metric`
         );
@@ -69,9 +98,54 @@ async function getWeatherData(city) {
     }
 }
 
-// Update UI with weather data
+async function getWeatherByCoordinates(lat, lon) {
+    try {
+        // First get the city name using reverse geocoding
+        const geocodeResponse = await fetch(
+            `https://api.openweathermap.org/geo/1.0/reverse?lat=${lat}&lon=${lon}&limit=1&appid=${API_KEY}`
+        );
+        
+        if (!geocodeResponse.ok) {
+            throw new Error('Location data not found');
+        }
+
+        const locationData = await geocodeResponse.json();
+        const cityName = locationData[0]?.name || 'Unknown Location';
+
+        // Now get weather data
+        const weatherResponse = await fetch(
+            `${BASE_URL}/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`
+        );
+        
+        if (!weatherResponse.ok) {
+            throw new Error('Weather data not found');
+        }
+
+        const weatherData = await weatherResponse.json();
+        // Update the city name in weather data with the correct one from geocoding
+        weatherData.name = cityName;
+
+        const airQualityResponse = await fetch(
+            `https://api.openweathermap.org/data/2.5/air_pollution?lat=${lat}&lon=${lon}&appid=${API_KEY}`
+        );
+        const airQualityData = await airQualityResponse.json();
+
+        const forecastResponse = await fetch(
+            `${BASE_URL}/forecast?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`
+        );
+        const forecastData = await forecastResponse.json();
+
+        updateUI(weatherData, forecastData, airQualityData);
+        updateBackground(weatherData.weather[0].main);
+    } catch (error) {
+        console.error('Error fetching weather data:', error);
+        showError();
+    } finally {
+        hideLoader();
+    }
+}
+
 function updateUI(weatherData, forecastData, airQualityData) {
-    // Update current weather
     document.getElementById('cityName').textContent = weatherData.name;
     const today = new Date();
     document.getElementById('currentDate').innerHTML = `
@@ -89,7 +163,6 @@ function updateUI(weatherData, forecastData, airQualityData) {
     document.getElementById('weatherIcon').src = 
         `https://openweathermap.org/img/wn/${weatherData.weather[0].icon}@2x.png`;
 
-    // Update sunrise and sunset times with correct timezone
     const userTimezoneOffset = new Date().getTimezoneOffset() * 60;
     const cityTimezoneOffset = weatherData.timezone;
     
@@ -107,20 +180,12 @@ function updateUI(weatherData, forecastData, airQualityData) {
         hour12: true
     });
 
-    // Update air quality
     updateAirQuality(airQualityData);
-
-    // Update today's 3-hour forecast
     updateTodayForecast(forecastData);
-
-    // Update 5-day forecast
     updateFiveDayForecast(forecastData);
-
-    // Show the weather sections
     currentWeather.style.display = 'block';
     forecast.style.display = 'block';
     
-    // Hide detailed forecast section initially
     document.getElementById('detailedForecast').style.display = 'none';
 }
 
@@ -133,7 +198,6 @@ function updateTodayForecast(forecastData) {
         return;
     }
 
-    // Get all forecasts for today (next 24 hours)
     const now = new Date();
     const tomorrow = new Date(now);
     tomorrow.setDate(tomorrow.getDate() + 1);
@@ -174,7 +238,6 @@ function updateFiveDayForecast(forecastData) {
     const container = document.querySelector('.forecast-container');
     container.innerHTML = '';
 
-    // Get one forecast per day (excluding today)
     const dailyForecasts = forecastData.list.filter(forecast => 
         forecast.dt_txt.includes('12:00:00')
     ).slice(0, 5);
@@ -189,7 +252,6 @@ function updateFiveDayForecast(forecastData) {
             <p>${day.weather[0].description}</p>
         `;
 
-        // Add click event listener
         forecastCard.addEventListener('click', () => {
             showDetailedForecast(day.dt, forecastData);
         });
@@ -206,7 +268,6 @@ async function showDetailedForecast(timestamp, forecastData) {
     container.innerHTML = '';
     detailedSection.style.display = 'block';
 
-    // Add date header
     const dateHeader = document.createElement('h3');
     const headerDate = new Date(timestamp * 1000);
     dateHeader.textContent = headerDate.toLocaleDateString('en-US', { 
@@ -218,7 +279,6 @@ async function showDetailedForecast(timestamp, forecastData) {
     dateHeader.className = 'detailed-forecast-date';
     container.appendChild(dateHeader);
 
-    // Filter forecasts for selected date
     const dayForecasts = forecastData.list.filter(forecast => {
         const forecastDate = new Date(forecast.dt * 1000).setHours(0, 0, 0, 0);
         return forecastDate === selectedDate;
@@ -245,11 +305,9 @@ async function showDetailedForecast(timestamp, forecastData) {
         container.appendChild(card);
     });
 
-    // Scroll to detailed forecast section
     detailedSection.scrollIntoView({ behavior: 'smooth' });
 }
 
-// Update background based on weather
 function updateBackground(weatherType) {
     document.body.className = '';
     switch (weatherType.toLowerCase()) {
@@ -267,7 +325,6 @@ function updateBackground(weatherType) {
     }
 }
 
-// Utility functions
 function showLoader() {
     loader.style.display = 'flex';
     currentWeather.style.display = 'none';
@@ -290,7 +347,6 @@ function hideError() {
     errorContainer.style.display = 'none';
 }
 
-// Add these new utility functions
 function getAirQualityText(aqi) {
     switch (aqi) {
         case 1:
@@ -325,7 +381,6 @@ function getAirQualityClass(aqi) {
     }
 }
 
-// Add this new function for updating air quality
 function updateAirQuality(airQualityData) {
     const airQualityElement = document.getElementById('airQuality');
     if (airQualityData && airQualityData.list && airQualityData.list[0]) {
@@ -333,7 +388,7 @@ function updateAirQuality(airQualityData) {
         const airQualityText = getAirQualityText(aqi);
         
         airQualityElement.textContent = airQualityText;
-        airQualityElement.className = ''; // Reset classes
+        airQualityElement.className = '';
         airQualityElement.classList.add(getAirQualityClass(aqi));
     } else {
         airQualityElement.textContent = 'Not available';

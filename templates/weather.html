@@ -4,9 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HelpForFarmer - Weather</title>
-  <link rel="stylesheet" href="../static/css/style.css">
-  <link rel="stylesheet" href="../static/css/weather.css">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/weather.css') }}">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-analytics.js"></script>
+  <script src="{{ url_for('static', filename='js/firebase.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
 
 </head>
 <body>
@@ -16,11 +24,14 @@
   <!-- Weather Content -->
   <div class="container">
     <header>
-        <h1>Weather Dashboard</h1>
+        <h1 class="name">Weather Dashboard</h1>
         <div class="search-container">
             <input type="text" id="cityInput" placeholder="Enter city name...">
             <button id="searchBtn">
                 <i class="fas fa-search"></i>
+            </button>
+            <button id="locationBtn" title="Get weather for my location">
+                <i class="fas fa-map-marker-alt"></i>
             </button>
         </div>
     </header>
@@ -85,7 +96,7 @@
 
   <!-- Footer -->
   <div id="footer-placeholder"></div>
-  <script src="../static/js/navbar.js"></script>
-  <script src="../static/js/weather.js"></script>
+
+  <script src="{{ url_for('static', filename='js/weather.js') }}"></script>
 </body>
 </html>

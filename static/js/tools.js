@@ -9,7 +9,7 @@ window.onload = function () {
     container.appendChild(loadingContainer);
     loadingContainer.style.display = 'block';
     
-    fetch('http://127.0.0.1:5000/get-tools')
+    fetch('https://helpforfarmer.onrender.com/get-tools')
         .then(response => response.json())
         .then(data => {
             loadingContainer.style.display = 'none';
@@ -34,16 +34,26 @@ window.onload = function () {
                 const title = document.createElement('h3');
                 title.textContent = tool.title;
                 
+                // const description = document.createElement('p');
+                // description.textContent = tool.description;
                 const description = document.createElement('p');
                 description.textContent = tool.description;
+                description.style.whiteSpace = 'pre-wrap';
                 
-                // Add read more button only if text is truncated
                 const readMoreBtn = document.createElement('button');
                 readMoreBtn.className = 'read-more-btn';
                 readMoreBtn.textContent = 'Read More';
-                readMoreBtn.style.display = 'none'; // Initially hidden
+                readMoreBtn.style.display = 'none'; 
                 
-                // Add click event for read more button
+                if (tool.link && tool.link !== 'no-link') {
+                    const buyNowBtn = document.createElement('a');
+                    buyNowBtn.href = tool.link;
+                    buyNowBtn.target = '_blank';
+                    buyNowBtn.className = 'buy-now-btn';
+                    buyNowBtn.textContent = 'Buy Now';
+                    content.appendChild(buyNowBtn);
+                }
+                
                 readMoreBtn.addEventListener('click', () => {
                     if (description.classList.contains('expanded')) {
                         description.classList.remove('expanded');
@@ -61,7 +71,6 @@ window.onload = function () {
                 toolCard.appendChild(img);
                 toolCard.appendChild(content);
                 
-                // Check if text is truncated after the element is added to DOM
                 setTimeout(() => {
                     if (description.scrollHeight > description.clientHeight) {
                         readMoreBtn.style.display = 'block';

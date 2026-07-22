@@ -10,7 +10,6 @@ document.addEventListener('DOMContentLoaded', function() {
   const resultContainer = document.querySelector('.result-container');
   const loadingContainer = document.querySelector('.loading-container');
   
-  // Debug: Check if elements are found
   console.log('Elements found:', {
       uploadArea: !!uploadArea,
       fileInput: !!fileInput,
@@ -22,7 +21,6 @@ document.addEventListener('DOMContentLoaded', function() {
       loadingContainer: !!loadingContainer
   });
   
-  // Debug: Check for result elements
   const diseaseName = document.querySelector('.disease-name');
   const confidence = document.querySelector('.confidence-score');
   console.log('Result elements found:', {
@@ -30,7 +28,6 @@ document.addEventListener('DOMContentLoaded', function() {
       confidence: !!confidence
   });
 
-  // Drag and drop functionality
   ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
       uploadArea.addEventListener(eventName, preventDefaults, false);
   });
@@ -62,9 +59,10 @@ document.addEventListener('DOMContentLoaded', function() {
       const dt = e.dataTransfer;
       const files = dt.files;
       handleFiles(files);
+      // Set the file input value for drag and drop
+      fileInput.files = files;
   }
 
-  // File input change handler
   fileInput.addEventListener('change', function() {
       handleFiles(this.files);
   });
@@ -74,6 +72,8 @@ document.addEventListener('DOMContentLoaded', function() {
           const file = files[0];
           if (file.type.startsWith('image/')) {
               displayPreview(file);
+              // Ensure file input is updated
+            //   fileInput.files = files;
           } else {
               alert('Please upload an image file.');
           }
@@ -90,14 +90,12 @@ document.addEventListener('DOMContentLoaded', function() {
       reader.readAsDataURL(file);
   }
 
-  // Remove image
   removeBtn.addEventListener('click', function() {
       fileInput.value = '';
       previewContainer.style.display = 'none';
       resultContainer.style.display = 'none';
   });
 
-  // Predict button click handler
   predictBtn.addEventListener('click', function() {
       if (!fileInput.files.length) {
           alert('Please upload an image first.');
@@ -107,12 +105,10 @@ document.addEventListener('DOMContentLoaded', function() {
       const formData = new FormData();
       formData.append('image', fileInput.files[0]);
 
-      // Show loading spinner
       loadingContainer.style.display = 'block';
       resultContainer.style.display = 'none';
 
-      // Send prediction request
-      fetch("http://localhost:5000/predict", {
+      fetch("https://helpforfarmer.onrender.com/predict", {
           method: "POST",
           body: formData
       })
@@ -142,7 +138,6 @@ document.addEventListener('DOMContentLoaded', function() {
           loadingContainer.style.display = 'none';
           resultContainer.style.display = 'block';
           
-          // Update result container with prediction
           const diseaseName = document.getElementById('disease-name');
           const confidence = document.getElementById('confidence-score');
           

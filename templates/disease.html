@@ -4,10 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HelpForFarmer - Plant Disease Prediction</title>
-  <link rel="stylesheet" href="../static/css/style.css">
-  <link rel="stylesheet" href="../static/css/disease.css">
-  <link rel="stylesheet" href="../static/css/hero.css">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/disease.css') }}">
+  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/hero.css') }}">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-analytics.js"></script>
+  <script src="{{ url_for('static', filename='js/firebase.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
 </head>
 <body>
   <!-- Navigation Bar -->
@@ -23,6 +30,9 @@
     <div class="prediction-container">
       <h2>Plant Disease Prediction</h2>
       <p class="description">Upload a clear image of a plant leaf to predict the disease.</p>
+      <p class="description">
+        For sample images, you can download them by <a href="https://drive.google.com/drive/folders/13HZ-GpL-4EpN3zSyAp4A5ZlEeC5WCpYw?usp=sharing" target="_blank">clicking here</a>.
+      </p>
       
       <div class="upload-container" id="upload-container">
         <div class="upload-area" id="upload-area">
@@ -66,8 +76,6 @@
 
   <!-- Footer -->
   <div id="footer-placeholder"></div>
-  
-  <script src="../static/js/navbar.js"></script>
-  <script src="../static/js/disease.js"></script>
+  <script src="{{ url_for('static', filename='js/disease.js') }}"></script>
 </body>
 </html>
