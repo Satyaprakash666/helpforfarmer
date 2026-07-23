@@ -12,18 +12,18 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-analytics.js"></script>
-    <script src="{{ url_for('static', filename='js/firebase.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+
 </head>
-    
 <body>
+
     <div id="navbar-placeholder"></div>
 
     <!-- <h2>Find Nearest Cold Storage</h2> -->
     
     <div class="container">
         <h2>Find Nearest Cold Storage</h2>
-        <form id="pincodeForm" action="http://helpforfarmer.onrender.com/get-cold-storage" method="post">
+        <!-- LINK HERE -->
+        <form id="pincodeForm" action="/get-cold-storage" method="post">
             <div class="input-group">
                 <label class="input-instruction">Enter PIN code to locate cold storage</label>
                 <input type="text" id="pincode" name="pincode" placeholder="Enter PIN Code" required>
@@ -53,14 +53,12 @@
 
     <div id="footer-placeholder"></div>
     <!-- Google Maps API -->
-    <!-- <script src="https://maps.gomaps.pro/maps/api/js?key=AlzaSy5fOCRXxTE36HyVp2k5uOTyMQCGK7ezfID&callback=initMap" async defer></script>
-    <script src="{{ url_for('static', filename='js/storage.js') }}"></script> -->
+    <!-- <script src="https://maps.gomaps.pro/maps/api/js?key=AlzaSy5fOCRXxTE36HyVp2k5uOTyMQCGK7ezfID&callback=initMap" async defer></script> -->
 
-    <script 
-    src="https://maps.googleapis.com/maps/api/js?key={{ YOUR_API_KEY }}&libraries=places&callback=initMap" 
-    async 
-    defer>
-    </script>
+    <script src="https://maps.googleapis.com/maps/api/js?key={{ API_KEY }}&libraries=places&callback=initMap" async defer> </script>
+
+    <script src="{{ url_for('static', filename='js/firebase.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
     <script src="{{ url_for('static', filename='js/storage.js') }}"></script>
 </body>
 </html>

@@ -1,9 +1,18 @@
+// const rootUrl = 'https://helpforfarmer.onrender.com';
+const rootUrl = '';
+// rootUrl = 'http://127.0.0.1:5000'
+
+
 firebase.auth().onAuthStateChanged((user) => {
-    console.log("Auth state changed. User:", user ? "Authenticated" : "Not authenticated");
     if (!user) {
-        window.location.href = "https://helpforfarmer.onrender.com/";
-    } 
+        console.log("User logged out");
+        if (window.location.pathname !== `${rootUrl}/`) {
+            window.location.href = `${rootUrl}/`;
+        }
+    }
 });
+
+
 console.log('navbar.js loaded');
 function redirectToPage(url) {
     console.log('Redirecting to:', url);
@@ -69,7 +78,9 @@ function redirectToPage(url) {
 // Function to load navbar HTML
 function loadNavbar() {
     console.log('Loading navbar HTML');
-    fetch("https://helpforfarmer.onrender.com/navbar")
+    // LINK HERE
+    fetch(`${rootUrl}/navbar`)
+    // fetch('/navbar')
         .then(response => {
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`);
@@ -105,7 +116,8 @@ function setupNavButtons() {
             const url = this.getAttribute('href');
             console.log('Button clicked, URL:', url);
             if (url) {
-                window.location.href = 'https://helpforfarmer.onrender.com' + url;
+                // LINK HERE
+                window.location.href = `${rootUrl}` + url;
             } else {
                 console.error('No URL found for button');
             }
@@ -115,7 +127,9 @@ function setupNavButtons() {
 
 function loadFooter() {
     console.log('Loading footer HTML');
-    fetch("https://helpforfarmer.onrender.com/footer")
+    // LINK HERE
+    fetch(`${rootUrl}/footer`)
+    // fetch('/footer')
         .then(response => {
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`);
@@ -145,8 +159,6 @@ function initDropdown() {
     const userEmail = document.querySelector('.user-email');
     const userName = document.querySelector('.user-name');
     
-    console.log('Account button found:', accountButton);
-    console.log('Dropdown found:', dropdown);
     
     if (!accountButton || !dropdown) {
         console.error('Account button or dropdown not found');
@@ -160,7 +172,9 @@ function initDropdown() {
             if (userEmail) {
                 userEmail.textContent = user.email;
             }
-            fetch('https://helpforfarmer.onrender.com/get_user', {
+            // LINK HERE
+            // fetch('/get_user', {
+            fetch(`${rootUrl}/get_user`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -178,7 +192,8 @@ function initDropdown() {
             });
         }
     });
-    
+
+
     const newAccountButton = accountButton.cloneNode(true);
     accountButton.parentNode.replaceChild(newAccountButton, accountButton);
     
@@ -211,7 +226,9 @@ function initDropdown() {
             console.log('Logout button clicked');
             dropdown.classList.remove('show');
             firebase.auth().signOut().then(() => {
-                window.location.href = '/';
+                // LINK HERE
+                // window.location.href = '/';
+                // window.location.href = `${rootUrl}/`;
             }).catch((error) => {
                 console.error('Error signing out:', error);
             });

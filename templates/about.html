@@ -14,8 +14,7 @@
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-analytics.js"></script>
-  <script src="{{ url_for('static', filename='js/firebase.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+
 </head>
 <body>
   <div id="navbar-placeholder"></div>
@@ -66,6 +65,61 @@
 
 
 
+
+
+
+
+
+
+  
+
+  <section class="team-section">
+    <div class="container">
+      <h2>Meet Our Team</h2>
+      <div class="team-grid">
+        
+        <div class="team-card">
+          <div class="team-image">
+            <img src="../static/images/satya.jpg" alt="Satya Prakash">
+          </div>
+          <h3>Satya Prakash <br> Shrivastava</h3>
+          <p class="role">Founder & AIML / Server / Backend Developer</p>
+          <p class="bio">Satya leads the AI/ML model development, server-side logic, and backend systems for HelpForFarmer, delivering smart and scalable solutions for modern agriculture.</p>
+        </div>
+        
+        <div class="team-card">
+          <div class="team-image">
+            <img src="../static/images/krishna2.jpg" alt="Krishna Pal">
+          </div>
+          <h3>Krishna Pal</h3>
+          <p class="role">Co-Founder & Database Manager / Site Debugger</p>
+          <p class="bio">Krishna, as a co-founder, manages and organizes our database systems and helps in debugging the website to ensure everything runs smoothly.</p>
+        </div>
+        
+        <div class="team-card">
+          <div class="team-image">
+            <img src="../static/images/harshit.jpg" alt="Harshit Sharma">
+          </div>
+          <h3>Harshit Sharma</h3>
+          <p class="role">Frontend Developer</p>
+          <p class="bio">Harshit crafts intuitive and user-friendly interfaces that help farmers easily navigate and use the tools available on our platform.</p>
+        </div>
+  
+        <div class="team-card">
+          <div class="team-image">
+            <img src="../static/images/shivika.jpg" alt="Shivika Kulshrestha">
+          </div>
+          <h3>Shivika Kulshrestha</h3>
+          <p class="role">Information Gatherer & Review Analyst</p>
+          <p class="bio">Shivika focuses on gathering useful information and collecting reviews from customers and clients to help improve and align our services with user needs.</p>
+        </div>
+        
+      </div>
+    </div>
+  </section>
+
+
+
   
 
   <div id="footer-placeholder"></div>
@@ -100,5 +154,11 @@
       observer.observe(section);
     });
   </script>
+
+  
+  
+  <script src="{{ url_for('static', filename='js/firebase.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+  
 </body>
 </html>
