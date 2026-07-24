@@ -357,7 +357,20 @@ def send_otp_route():
         return jsonify({"error": "Email is required"}), 400
 
     try:
+
+        # import firebase_admin
+        print("Apps before auth:", firebase_admin._apps)
+
+        if not firebase_admin._apps:
+            print("Firebase app missing. Reinitializing...")
+            service_account_info = json.loads(os.environ["FIREBASE_SERVICE_ACCOUNT"])
+            cred = credentials.Certificate(service_account_info)
+            firebase_admin.initialize_app(cred)
+
         is_user = auth.get_user_by_email(email)
+
+
+        # is_user = auth.get_user_by_email(email)
         return jsonify({"error": "Email is already registered. Please login instead."}), 400
     except auth.UserNotFoundError:
         # Email not registered, continue
@@ -370,7 +383,7 @@ def send_otp_route():
                 "errorCode": "invalid-email"
             }), 400
         
-        return jsonify({"error": e}), 500
+        return jsonify({"error": str(e)}), 500
 
     otp = str(random.randint(100000, 999999))
     
@@ -688,5 +701,5 @@ def get_user():
 
 
 if __name__ == '__main__':
-    port = int(os.environ.get("PORT", 5000))
+    port = int(os.environ.get("PORT", 10000))
     app.run(host='0.0.0.0', port=port)
