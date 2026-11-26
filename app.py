@@ -386,10 +386,17 @@ def build_article_schema(article, site_url, canonical_url, fallback_description)
         if isinstance(author_val, dict):
             schema["author"] = author_val
         else:
-            schema["author"] = {
-                "@type": article.get("author_type", "Person"),
+            author_type = article.get("author_type", "Person")
+            author_obj = {
+                "@type": author_type,
                 "name": author_val,
             }
+            author_url = article.get("author_url")
+            if not author_url and author_type == "Organization" and author_val == SITE_NAME:
+                author_url = f"{site_url}/"
+            if author_url:
+                author_obj["url"] = author_url
+            schema["author"] = author_obj
     if article.get("articleBody"):
         schema["articleBody"] = article["articleBody"]
 
@@ -554,7 +561,7 @@ def about():
 @app.route('/blog/')
 def blog_index():
     return render_template(
-        'blog.html',
+        'blog/index.html',
         posts=BLOG_POSTS,
         seo=build_seo_context('blog_index'),
     )
@@ -593,11 +600,12 @@ def blog_post(slug):
             'dateModified': post['date_modified'],
             'author': post['author'],
             'author_type': post.get('author_type', 'Organization'),
+            'author_url': post.get('author_url') or f"{get_site_url()}/",
             'articleBody': _extract_article_plain_text(post),
         },
     )
     other_posts = [p for p in BLOG_POSTS if p['slug'] != slug]
-    return render_template('blog_post.html', post=post, other_posts=other_posts, seo=seo)
+    return render_template('blog/post.html', post=post, other_posts=other_posts, seo=seo)
 
 
 @app.route('/blog/<slug>')
@@ -607,21 +615,49 @@ def blog_post_redirect(slug):
     return _redirect_with_query('blog_post', slug=slug)
 
 
+# Priority and changefreq config for static pages
+_SITEMAP_STATIC_CONFIG = {
+    "home":       {"priority": "1.0", "changefreq": "weekly"},
+    "blog_index": {"priority": "0.9", "changefreq": "weekly"},
+    "disease":    {"priority": "0.8", "changefreq": "monthly"},
+    "ask_ai":     {"priority": "0.8", "changefreq": "monthly"},
+    "weather":    {"priority": "0.8", "changefreq": "monthly"},
+    "storage":    {"priority": "0.8", "changefreq": "monthly"},
+    "tools":      {"priority": "0.7", "changefreq": "monthly"},
+    "about":      {"priority": "0.6", "changefreq": "yearly"},
+}
+
+
 @app.route('/sitemap.xml')
 def sitemap_xml():
     site_url = get_site_url()
-    urlset = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    urlset = ET.Element(
+        "urlset",
+        xmlns="http://www.sitemaps.org/schemas/sitemap/0.9",
+        **{"xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+           "xsi:schemaLocation": (
+               "http://www.sitemaps.org/schemas/sitemap/0.9 "
+               "http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd"
+           )},
+    )
 
     seen_urls = set()
     for endpoint in INDEXABLE_ENDPOINTS:
         path = "/" if endpoint == "home" else url_for(endpoint)
+        # Ensure trailing slash for canonical consistency
+        if endpoint != "home" and not path.endswith("/"):
+            path = path + "/"
         loc = f"{site_url}{path}"
         if loc in seen_urls:
             continue
         seen_urls.add(loc)
+        cfg = _SITEMAP_STATIC_CONFIG.get(endpoint, {})
         url_el = ET.SubElement(urlset, "url")
-        loc_el = ET.SubElement(url_el, "loc")
-        loc_el.text = loc
+        ET.SubElement(url_el, "loc").text = loc
+        if cfg.get("changefreq"):
+            ET.SubElement(url_el, "changefreq").text = cfg["changefreq"]
+        if cfg.get("priority"):
+            ET.SubElement(url_el, "priority").text = cfg["priority"]
 
     for post in BLOG_POSTS:
         path = url_for('blog_post', slug=post['slug'])
@@ -630,12 +666,12 @@ def sitemap_xml():
             continue
         seen_urls.add(loc)
         url_el = ET.SubElement(urlset, "url")
-        loc_el = ET.SubElement(url_el, "loc")
-        loc_el.text = loc
+        ET.SubElement(url_el, "loc").text = loc
         lastmod = post.get("date_modified") or post.get("date_published")
         if lastmod:
-            lastmod_el = ET.SubElement(url_el, "lastmod")
-            lastmod_el.text = lastmod
+            ET.SubElement(url_el, "lastmod").text = lastmod
+        ET.SubElement(url_el, "changefreq").text = "monthly"
+        ET.SubElement(url_el, "priority").text = "0.8"
 
     xml_bytes = ET.tostring(urlset, encoding="utf-8", xml_declaration=True)
     return Response(xml_bytes, status=200, mimetype="application/xml")
@@ -643,14 +679,21 @@ def sitemap_xml():
 
 @app.route('/robots.txt')
 def robots_txt():
+    site_url = get_site_url()
     lines = [
         "User-agent: *",
         "Allow: /",
+        "",
+        "# Block API and internal endpoints",
         "Disallow: /predict",
         "Disallow: /get-cold-storage",
         "Disallow: /get_crop_info",
+        "Disallow: /get-tools",
+        "Disallow: /get-api-key",
+        "Disallow: /navbar",
+        "Disallow: /footer",
         "",
-        f"Sitemap: {get_site_url()}/sitemap.xml",
+        f"Sitemap: {site_url}/sitemap.xml",
         "",
     ]
     return Response("\n".join(lines), status=200, mimetype="text/plain")
@@ -807,6 +850,10 @@ def get_crop_info():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+
+@app.errorhandler(404)
+def page_not_found(error):
+    return render_template('404.html'), 404
 
 
 if __name__ == '__main__':

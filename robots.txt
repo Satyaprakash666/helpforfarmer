@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+
+# Block API and internal endpoints
+Disallow: /predict
+Disallow: /get-cold-storage
+Disallow: /get_crop_info
+Disallow: /get-tools
+Disallow: /get-api-key
+Disallow: /navbar
+Disallow: /footer
+
+Sitemap: https://helpforfarmer.onrender.com/sitemap.xml

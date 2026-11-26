@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 – Page Not Found | HelpForFarmer</title>
+  <meta name="description" content="The page you requested could not be found on HelpForFarmer. Return to the homepage to explore AI plant disease detection, weather forecasts, cold storage lookup, and farming tools.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/breadcrumbs.css') }}">
+  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/blog.css') }}">
+</head>
+<body class="error-404-body">
+  <div id="navbar-placeholder">{% include 'navbar.html' %}</div>
+
+  <main class="error-404-main" aria-labelledby="error-heading">
+    <section class="error-404-card">
+      <div class="error-404-badge" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="56" height="56" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="32" r="30" fill="#e8f5e9" stroke="#a5d6a7" stroke-width="2"/>
+          <path d="M32 48V28" stroke="#1b5e20" stroke-width="3" stroke-linecap="round"/>
+          <path d="M32 30C32 22 38 17 46 17C46 25 40 30 32 30Z" fill="#38af3c"/>
+          <path d="M32 35C32 28 26 23 18 23C18 31 24 35 32 35Z" fill="#2e7d32"/>
+          <path d="M22 48H42" stroke="#2e7d32" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <p class="error-404-code" aria-hidden="true">404</p>
+      <h1 id="error-heading">404 – Page Not Found</h1>
+      <p class="error-404-message">
+        Oops! The page you are looking for doesn’t exist or may have been moved.
+        Don’t worry—all of HelpForFarmer’s crop tools, forecasts, and guides are just one click away.
+      </p>
+
+      <div class="error-404-actions">
+        <a href="{{ url_for('home') }}" class="btn-primary-seo error-home-btn">Return to Homepage</a>
+        <a href="{{ url_for('ask_ai') }}" class="btn-secondary-seo">Ask AI Assistant</a>
+      </div>
+    </section>
+
+    <section class="related-resources error-404-links" aria-label="Popular HelpForFarmer pages">
+      <h2>Explore HelpForFarmer Tools</h2>
+      <ul class="related-links-grid">
+        <li>
+          <a href="{{ url_for('disease') }}" class="related-link-card">
+            <span class="related-link-title">AI Disease Prediction</span>
+            <span class="related-link-desc">Upload a plant leaf photo for instant AI crop disease diagnosis.</span>
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('weather') }}" class="related-link-card">
+            <span class="related-link-title">Weather Forecast</span>
+            <span class="related-link-desc">Check live local weather and 5-day farm forecasts.</span>
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('storage') }}" class="related-link-card">
+            <span class="related-link-title">Cold Storage Locator</span>
+            <span class="related-link-desc">Find nearby cold storage facilities by PIN code and radius.</span>
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('tools') }}" class="related-link-card">
+            <span class="related-link-title">Farming Tools Info</span>
+            <span class="related-link-desc">Discover modern agricultural tools and equipment.</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <div id="footer-placeholder">{% include 'footer.html' %}</div>
+
+  <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+</body>
+</html>

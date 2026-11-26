@@ -17,7 +17,7 @@
         <div class="blog-meta-row">
           <span class="blog-badge">{{ post.category }}</span>
           <span>By {{ post.author }}</span>
-          <span>Published <time datetime="{{ post.date_published }}">{{ post.date_published }}</time></span>
+          <span>Published <time datetime="{{ post.date_published }}">{{ post.date_published[:10] }}</time></span>
           <span>{{ post.reading_time }}</span>
         </div>
         <h1>{{ post.title }}</h1>
