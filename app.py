@@ -48,7 +48,7 @@ code = {
 }
 inv_code = {v: k for k, v in code.items()}
 
-DEFAULT_PRODUCTION_SITE_URL = "https://helpforfarmer.onrender.com"
+DEFAULT_PRODUCTION_SITE_URL = "https://helpforfarmer.app"
 SITE_NAME = "HelpForFarmer"
 SITE_DESCRIPTION = (
     "HelpForFarmer is a digital agricultural assistance platform offering AI plant "

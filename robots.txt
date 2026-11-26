@@ -10,4 +10,4 @@ Disallow: /get-api-key
 Disallow: /navbar
 Disallow: /footer
 
-Sitemap: https://helpforfarmer.onrender.com/sitemap.xml
+Sitemap: https://helpforfarmer.app/sitemap.xml

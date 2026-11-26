@@ -143,25 +143,25 @@ class HTMLSEOInspector(HTMLParser):
 
 class SEOFundamentalsTestCase(unittest.TestCase):
     PUBLIC_ROUTES = [
-        ("/", "https://helpforfarmer.onrender.com/"),
-        ("/tools", "https://helpforfarmer.onrender.com/tools"),
-        ("/disease", "https://helpforfarmer.onrender.com/disease"),
-        ("/storage", "https://helpforfarmer.onrender.com/storage"),
-        ("/weather", "https://helpforfarmer.onrender.com/weather"),
-        ("/ask-ai", "https://helpforfarmer.onrender.com/ask-ai"),
-        ("/about", "https://helpforfarmer.onrender.com/about"),
-        ("/blog/", "https://helpforfarmer.onrender.com/blog/"),
+        ("/", "https://helpforfarmer.app/"),
+        ("/tools", "https://helpforfarmer.app/tools"),
+        ("/disease", "https://helpforfarmer.app/disease"),
+        ("/storage", "https://helpforfarmer.app/storage"),
+        ("/weather", "https://helpforfarmer.app/weather"),
+        ("/ask-ai", "https://helpforfarmer.app/ask-ai"),
+        ("/about", "https://helpforfarmer.app/about"),
+        ("/blog/", "https://helpforfarmer.app/blog/"),
         (
             "/blog/how-to-identify-plant-diseases-from-leaf-pictures/",
-            "https://helpforfarmer.onrender.com/blog/how-to-identify-plant-diseases-from-leaf-pictures/",
+            "https://helpforfarmer.app/blog/how-to-identify-plant-diseases-from-leaf-pictures/",
         ),
         (
             "/blog/weather-forecast-for-farmers/",
-            "https://helpforfarmer.onrender.com/blog/weather-forecast-for-farmers/",
+            "https://helpforfarmer.app/blog/weather-forecast-for-farmers/",
         ),
         (
             "/blog/ai-farming-assistant/",
-            "https://helpforfarmer.onrender.com/blog/ai-farming-assistant/",
+            "https://helpforfarmer.app/blog/ai-farming-assistant/",
         ),
     ]
 
@@ -255,7 +255,7 @@ class SEOFundamentalsTestCase(unittest.TestCase):
             self.assertEqual(len(parser.canonicals), 1, f"{route} should have exactly 1 canonical link")
             canonical = parser.canonicals[0]
             self.assertEqual(canonical, expected_canonical)
-            self.assertTrue(canonical.startswith("https://helpforfarmer.onrender.com"))
+            self.assertTrue(canonical.startswith("https://helpforfarmer.app"))
             self.assertNotIn(
                 canonical,
                 seen_canonicals,
@@ -292,7 +292,7 @@ class SEOFundamentalsTestCase(unittest.TestCase):
             self.assertEqual(parser.twitter["twitter:image"], parser.og["og:image"])
 
             image_url = parser.og["og:image"]
-            self.assertTrue(image_url.startswith("https://helpforfarmer.onrender.com/static/images/"))
+            self.assertTrue(image_url.startswith("https://helpforfarmer.app/static/images/"))
             image_path = urlparse(image_url).path
             img_res = self.client.get(image_path)
             self.assertEqual(img_res.status_code, 200, f"Social image {image_path} must be accessible")
@@ -338,10 +338,10 @@ class SEOFundamentalsTestCase(unittest.TestCase):
                 self.assertTrue(bp["dateModified"])
                 self.assertRegex(bp["dateModified"], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}([+-]\d{2}:\d{2}|Z)$")
                 self.assertTrue(bp["author"]["name"])
-                self.assertEqual(bp["author"]["url"], "https://helpforfarmer.onrender.com/")
-                self.assertEqual(bp["url"], f"https://helpforfarmer.onrender.com{route}")
+                self.assertEqual(bp["author"]["url"], "https://helpforfarmer.app/")
+                self.assertEqual(bp["url"], f"https://helpforfarmer.app{route}")
                 self.assertEqual(bp["mainEntityOfPage"]["@id"], bp["url"])
-                self.assertEqual(bp["publisher"], {"@id": "https://helpforfarmer.onrender.com/#organization"})
+                self.assertEqual(bp["publisher"], {"@id": "https://helpforfarmer.app/#organization"})
             else:
                 self.assertEqual(types, ["Organization", "WebSite", "BreadcrumbList"])
                 self.assertNotIn("BlogPosting", types)
@@ -351,7 +351,7 @@ class SEOFundamentalsTestCase(unittest.TestCase):
             elements = schema["itemListElement"]
             self.assertEqual(len(elements), len(expected_items))
             for idx, (exp_name, exp_href) in enumerate(expected_items, start=1):
-                item_url = f"https://helpforfarmer.onrender.com{exp_href if exp_href else route}"
+                item_url = f"https://helpforfarmer.app{exp_href if exp_href else route}"
                 self.assertEqual(
                     elements[idx - 1],
                     {
@@ -376,13 +376,13 @@ class SEOFundamentalsTestCase(unittest.TestCase):
             self.assertEqual(len(sites), 1, f"{route} must have exactly 1 WebSite entity")
 
             org = orgs[0]
-            self.assertEqual(org["@id"], "https://helpforfarmer.onrender.com/#organization")
+            self.assertEqual(org["@id"], "https://helpforfarmer.app/#organization")
             self.assertEqual(org["name"], "HelpForFarmer")
-            self.assertEqual(org["url"], "https://helpforfarmer.onrender.com/")
+            self.assertEqual(org["url"], "https://helpforfarmer.app/")
             self.assertTrue(org["description"])
             self.assertEqual(
                 org["logo"]["url"],
-                "https://helpforfarmer.onrender.com/static/images/favicon.png",
+                "https://helpforfarmer.app/static/images/favicon.png",
             )
             logo_res = self.client.get(urlparse(org["logo"]["url"]).path)
             self.assertEqual(logo_res.status_code, 200)
@@ -391,9 +391,9 @@ class SEOFundamentalsTestCase(unittest.TestCase):
                 self.assertNotIn(unverified, org)
 
             site = sites[0]
-            self.assertEqual(site["@id"], "https://helpforfarmer.onrender.com/#website")
+            self.assertEqual(site["@id"], "https://helpforfarmer.app/#website")
             self.assertEqual(site["name"], "HelpForFarmer")
-            self.assertEqual(site["url"], "https://helpforfarmer.onrender.com/")
+            self.assertEqual(site["url"], "https://helpforfarmer.app/")
             self.assertEqual(site["publisher"], {"@id": org["@id"]})
             self.assertNotIn("potentialAction", site)
 
@@ -408,7 +408,7 @@ class SEOFundamentalsTestCase(unittest.TestCase):
             self.assertEqual(len(articles), 1)
             art = articles[0]
             self.assertEqual(art["headline"], 'Crop Guide: "Soil" & <Water>')
-            self.assertEqual(art["publisher"], {"@id": "https://helpforfarmer.onrender.com/#organization"})
+            self.assertEqual(art["publisher"], {"@id": "https://helpforfarmer.app/#organization"})
             self.assertEqual(art["mainEntityOfPage"]["@id"], minimal_ctx["canonical_url"])
             for omitted in ("author", "datePublished", "dateModified", "image", "articleBody"):
                 self.assertNotIn(omitted, art)
@@ -432,7 +432,7 @@ class SEOFundamentalsTestCase(unittest.TestCase):
             self.assertEqual(full_art["author"], {"@type": "Person", "name": "Satya Prakash Shrivastava"})
             self.assertEqual(
                 full_art["image"],
-                "https://helpforfarmer.onrender.com/static/images/drone-700.jpg",
+                "https://helpforfarmer.app/static/images/drone-700.jpg",
             )
             rendered = flask_app.render_template("partials/seo_head.html", seo=minimal_ctx)
             parser = HTMLSEOInspector()
@@ -576,13 +576,13 @@ class SEOFundamentalsTestCase(unittest.TestCase):
         self.assertEqual(len(lastmods), len(self.BLOG_ARTICLE_ROUTES))
 
         for loc in locs:
-            self.assertTrue(loc.startswith("https://helpforfarmer.onrender.com"))
+            self.assertTrue(loc.startswith("https://helpforfarmer.app"))
             path = urlparse(loc).path or "/"
             _, parser = self._inspect_route(path)
             self.assertEqual(parser.canonicals, [loc])
 
         for excluded in ["/home", "/index", "/ask-AI", "/navbar", "/footer", "/predict", "/get-tools"]:
-            self.assertNotIn(f"https://helpforfarmer.onrender.com{excluded}", locs)
+            self.assertNotIn(f"https://helpforfarmer.app{excluded}", locs)
 
     def test_robots_txt_valid_and_allows_public_and_rendering_assets(self):
         res = self.client.get("/robots.txt")
@@ -595,7 +595,7 @@ class SEOFundamentalsTestCase(unittest.TestCase):
         self.assertIn("User-agent: *", lines)
         self.assertIn("Allow: /", lines)
         self.assertNotIn("Disallow: /", lines)
-        self.assertIn("Sitemap: https://helpforfarmer.onrender.com/sitemap.xml", lines)
+        self.assertIn("Sitemap: https://helpforfarmer.app/sitemap.xml", lines)
 
         for must_not_block in ["/static", "/navbar", "/footer", "/get-tools", "/get-api-key"]:
             self.assertNotIn(f"Disallow: {must_not_block}", lines)
@@ -612,7 +612,7 @@ class SEOFundamentalsTestCase(unittest.TestCase):
             self.assertEqual(ctx["og_title"], "Custom Social Title")
             self.assertEqual(
                 ctx["og_image"],
-                "https://helpforfarmer.onrender.com/static/images/og-default.jpg",
+                "https://helpforfarmer.app/static/images/og-default.jpg",
             )
             self.assertEqual(ctx["twitter_image"], ctx["og_image"])
 
@@ -652,8 +652,8 @@ class SEOFundamentalsTestCase(unittest.TestCase):
         self.assertEqual(res_crop.get_json(), {"error": "No crop name provided"})
 
     def test_site_url_normalization(self):
-        with patch.dict(os.environ, {"SITE_URL": "http://helpforfarmer.onrender.com/"}):
-            self.assertEqual(flask_app.get_site_url(), "https://helpforfarmer.onrender.com")
+        with patch.dict(os.environ, {"SITE_URL": "http://helpforfarmer.app/"}):
+            self.assertEqual(flask_app.get_site_url(), "https://helpforfarmer.app")
 
 
 if __name__ == "__main__":
