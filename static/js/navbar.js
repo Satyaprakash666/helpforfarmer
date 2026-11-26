@@ -1,19 +1,7 @@
-// const rootUrl = 'https://helpforfarmer.onrender.com';
 const rootUrl = '';
-// rootUrl = 'http://127.0.0.1:5000'
-
-
-firebase.auth().onAuthStateChanged((user) => {
-    if (!user) {
-        console.log("User logged out");
-        if (window.location.pathname !== `${rootUrl}/`) {
-            window.location.href = `${rootUrl}/`;
-        }
-    }
-});
-
 
 console.log('navbar.js loaded');
+
 function redirectToPage(url) {
     console.log('Redirecting to:', url);
     window.history.pushState({}, '', url);
@@ -77,10 +65,17 @@ function redirectToPage(url) {
 
 // Function to load navbar HTML
 function loadNavbar() {
+    const navbarPlaceholder = document.getElementById("navbar-placeholder");
+    if (!navbarPlaceholder) {
+        console.error('Navbar placeholder not found');
+        return;
+    }
+    if (navbarPlaceholder.children.length > 0) {
+        setupNavButtons();
+        return;
+    }
     console.log('Loading navbar HTML');
-    // LINK HERE
     fetch(`${rootUrl}/navbar`)
-    // fetch('/navbar')
         .then(response => {
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`);
@@ -89,14 +84,8 @@ function loadNavbar() {
         })
         .then(data => {
             console.log('Navbar HTML received');
-            const navbarPlaceholder = document.getElementById("navbar-placeholder");
-            if (!navbarPlaceholder) {
-                console.error('Navbar placeholder not found');
-                return;
-            }
             navbarPlaceholder.innerHTML = data;
-            console.log('Navbar HTML loaded, initializing dropdown');
-            initDropdown();
+            console.log('Navbar HTML loaded');
             setupNavButtons();
         })
         .catch(error => console.error("Error loading the navbar:", error));
@@ -116,7 +105,6 @@ function setupNavButtons() {
             const url = this.getAttribute('href');
             console.log('Button clicked, URL:', url);
             if (url) {
-                // LINK HERE
                 window.location.href = `${rootUrl}` + url;
             } else {
                 console.error('No URL found for button');
@@ -126,10 +114,16 @@ function setupNavButtons() {
 }
 
 function loadFooter() {
+    const footerPlaceholder = document.getElementById("footer-placeholder");
+    if (!footerPlaceholder) {
+        console.error('Footer placeholder not found');
+        return;
+    }
+    if (footerPlaceholder.children.length > 0) {
+        return;
+    }
     console.log('Loading footer HTML');
-    // LINK HERE
     fetch(`${rootUrl}/footer`)
-    // fetch('/footer')
         .then(response => {
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`);
@@ -137,104 +131,10 @@ function loadFooter() {
             return response.text();
         })
         .then(data => {
-            const footerPlaceholder = document.getElementById("footer-placeholder");
-            if (footerPlaceholder) {
-                footerPlaceholder.innerHTML = data;
-                console.log('Footer HTML loaded');
-            } else {
-                console.error('Footer placeholder not found');
-            }
+            footerPlaceholder.innerHTML = data;
+            console.log('Footer HTML loaded');
         })
         .catch(error => console.error("Error loading the footer:", error));
-}
-
-// Function to initialize the dropdown
-function initDropdown() {
-    console.log('Initializing dropdown');
-    
-    // Get the account button and dropdown elements
-    const accountButton = document.getElementById('account-button');
-    const dropdown = document.getElementById('account-dropdown');
-    const logoutButton = document.querySelector('.logout-button');
-    const userEmail = document.querySelector('.user-email');
-    const userName = document.querySelector('.user-name');
-    
-    
-    if (!accountButton || !dropdown) {
-        console.error('Account button or dropdown not found');
-        return;
-    }
-    
-    console.log('Account button and dropdown found');
-    
-    firebase.auth().onAuthStateChanged((user) => {
-        if (user) {
-            if (userEmail) {
-                userEmail.textContent = user.email;
-            }
-            // LINK HERE
-            // fetch('/get_user', {
-            fetch(`${rootUrl}/get_user`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ email: user.email })
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.name && userName) {
-                    userName.textContent = data.name;
-                }
-            })
-            .catch(error => {
-                console.error('Error fetching user data:', error);
-            });
-        }
-    });
-
-
-    const newAccountButton = accountButton.cloneNode(true);
-    accountButton.parentNode.replaceChild(newAccountButton, accountButton);
-    
-    newAccountButton.addEventListener('click', function(e) {
-        console.log('Account button clicked');
-        e.stopPropagation();
-        dropdown.classList.toggle('show');
-        console.log('Dropdown show class toggled:', dropdown.classList.contains('show'));
-    });
-    
-    const newDocumentClickHandler = function(e) {
-        if (!dropdown.contains(e.target) && !newAccountButton.contains(e.target)) {
-            dropdown.classList.remove('show');
-            console.log('Dropdown closed - clicked outside');
-        }
-    };
-    
-    document.removeEventListener('click', newDocumentClickHandler);
-    document.addEventListener('click', newDocumentClickHandler);
-    
-    dropdown.addEventListener('click', function(e) {
-        e.stopPropagation();
-    });
-    
-    if (logoutButton) {
-        const newLogoutButton = logoutButton.cloneNode(true);
-        logoutButton.parentNode.replaceChild(newLogoutButton, logoutButton);
-        
-        newLogoutButton.addEventListener('click', function() {
-            console.log('Logout button clicked');
-            dropdown.classList.remove('show');
-            firebase.auth().signOut().then(() => {
-                // LINK HERE
-                // window.location.href = '/';
-                // window.location.href = `${rootUrl}/`;
-            }).catch((error) => {
-                console.error('Error signing out:', error);
-            });
-        });
-    }
-    console.log('Navbar dropdown initialized');
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -242,17 +142,3 @@ document.addEventListener("DOMContentLoaded", () => {
     loadNavbar();
     loadFooter();
 });
-
-window.addEventListener('popstate', () => {
-    console.log('Navigation state changed');
-    if (document.getElementById('account-button') && document.getElementById('account-dropdown')) {
-        initDropdown();
-    }
-});
-
-window.addEventListener('load', () => {
-    console.log('Window loaded');
-    if (document.getElementById('account-button') && document.getElementById('account-dropdown')) {
-        initDropdown();
-    }
-}); 

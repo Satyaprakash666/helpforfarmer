@@ -1,67 +1,73 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HelpForFarmer - Home</title>
+  {% include 'partials/seo_head.html' %}
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
   <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}">
-  
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-analytics.js"></script>
-
+  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/blog.css') }}">
 </head>
 <body>
-  <div id="navbar-placeholder"></div>
+  <div id="navbar-placeholder">{% include 'navbar.html' %}</div>
   
   <section class="page-home">
     <h1>Welcome to HelpForFarmer</h1>
-    <p1>Your one-stop solution for farming assistance.</p>
+    <p>Your one-stop solution for farming assistance.</p>
   </section>
 
   <section class="card-container">
-    <div class="card" onclick="window.location.href='/tools'">
-        <img src="{{ url_for('static', filename='images/drone.jpg') }}" alt="New Farming Tools">
-        <h3>New Farming Tools</h3>
+    <a href="/tools" class="card">
+        <img src="{{ url_for('static', filename='images/drone.jpg') }}" alt="Agricultural drone spraying crops for modern farming tools" width="1184" height="800" decoding="async">
+        <h2>New Farming Tools</h2>
         <p>Explore modern agricultural tools to improve efficiency.</p>
-    </div>
+    </a>
 
-    <div class="card" onclick="window.location.href='/disease'">
-        <img src="{{ url_for('static', filename='images/Keep_Garden-Header.jpg') }}" alt="AI Plant Disease Detection">
-        <h3>AI Disease Detection</h3>
+    <a href="/disease" class="card">
+        <img src="{{ url_for('static', filename='images/Keep_Garden-Header.jpg') }}" alt="Tomato plant showing leaf and fruit disease symptoms for AI detection" width="1200" height="628" decoding="async">
+        <h2>AI Disease Detection</h2>
         <p>Detect plant diseases early using AI-based solutions.</p>
-    </div>
+    </a>
 
-    <div class="card" onclick="window.location.href='/storage'">
-        <img src="{{ url_for('static', filename='images/NE-Cold-Storage-Rendering.jpg') }}" alt="Cold Storage Locator">
-        <h3>Cold Storage Locator</h3>
+    <a href="/storage" class="card">
+        <img src="{{ url_for('static', filename='images/NE-Cold-Storage-Rendering.jpg') }}" alt="Cold storage warehouse facility for preserving agricultural produce" width="1170" height="653" decoding="async">
+        <h2>Cold Storage Locator</h2>
         <p>Find the nearest cold storage facilities for your produce.</p>
-    </div>
+    </a>
 
-    <div class="card" onclick="window.location.href='/weather'">
-        <img src="{{ url_for('static', filename='images/cloud-weather-with-sun-and-rain-vector-17952012.jpg') }}" alt="Weather Forecast">
-        <h3>Weather Forecast</h3>
+    <a href="/weather" class="card">
+        <img src="{{ url_for('static', filename='images/cloud-weather-with-sun-and-rain-vector-17952012.jpg') }}" alt="Weather forecast illustration showing sun, clouds, and rain" width="1000" height="973" loading="lazy" decoding="async">
+        <h2>Weather Forecast</h2>
         <p>Get real-time weather updates to plan farming activities.</p>
-    </div>
+    </a>
 
-    <div class="card" onclick="window.location.href='/ask-AI'">
-        <img src="{{ url_for('static', filename='images/close-up.jpg') }}" alt="Ask From AI">
-        <h3>Ask From AI</h3>
+    <a href="/ask-ai" class="card">
+        <img src="{{ url_for('static', filename='images/close-up.jpg') }}" alt="Farmer holding a digital tablet in a crop field using Ask AI" width="1170" height="920" loading="lazy" decoding="async">
+        <h2>Ask From AI</h2>
         <p>Know detailed information about any plant or crop using AI.</p>
-    </div>
+    </a>
 
-    <div class="card" onclick="window.location.href='/about'">
-      <img src="{{ url_for('static', filename='images/about.png') }}" alt="About Us">
-      <h3>About </h3>
+    <a href="/about" class="card">
+      <img src="{{ url_for('static', filename='images/about-card.jpg') }}" alt="Farmers and agricultural advisors collaborating with digital tools" width="768" height="512" loading="lazy" decoding="async">
+      <h2>About HelpForFarmer</h2>
       <p>Learn more about our mission, team, and how we help farmers through technology.</p>
-    </div>
+    </a>
   
-</section>
+  </section>
 
-  <div id="footer-placeholder"></div>
+  <section class="home-blog-callout" aria-label="Farming Guides and Blog">
+    <div class="home-blog-callout-inner">
+      <div>
+        <h2>Farming Guides &amp; Crop Care Blog</h2>
+        <p>Read practical guides on leaf disease identification, 5-day farm weather planning, and using Ask-AI.</p>
+      </div>
+      <div class="ask-ai-cta-actions">
+        <a href="/blog/" class="btn-primary-seo">Read Farming Blog</a>
+        <a href="/ask-ai" class="btn-secondary-seo">Ask Your Farming Question</a>
+      </div>
+    </div>
+  </section>
+
+  <div id="footer-placeholder">{% include 'footer.html' %}</div>
   
-  <script src="{{ url_for('static', filename='js/firebase.js') }}"></script>
   <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
   <script src="{{ url_for('static', filename='js/script.js') }}"></script>
   

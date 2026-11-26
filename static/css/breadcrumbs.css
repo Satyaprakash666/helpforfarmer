@@ -1,0 +1,252 @@
+/* Shared Breadcrumb Component, Footer Navigation, and Contextual Links
+ * Uses explicit px typography and scoped specificity so page-specific
+ * stylesheets (e.g. weather.css, storage.css, disease.css, about.css)
+ * cannot alter breadcrumb height, font size, padding, or alignment.
+ */
+
+.site-breadcrumb-shell,
+.site-breadcrumb-shell * {
+  box-sizing: border-box;
+}
+
+.site-breadcrumb-shell {
+  width: 100%;
+  max-width: 1200px;
+  margin: 84px auto 0;
+  padding: 0 20px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.site-breadcrumb-shell nav.breadcrumb-nav {
+  position: static;
+  top: auto;
+  left: auto;
+  width: 100%;
+  z-index: auto;
+  display: block;
+  background: transparent;
+  box-shadow: none;
+  margin: 0;
+  padding: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  color: #37474f;
+}
+
+.site-breadcrumb-shell .breadcrumb-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: 38px;
+  margin: 0;
+  padding: 8px 14px;
+  background-color: #ffffff;
+  border: 1px solid rgba(46, 125, 50, 0.2);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.site-breadcrumb-shell .breadcrumb-item {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  color: #37474f;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.site-breadcrumb-shell .breadcrumb-item + .breadcrumb-item::before {
+  content: "›";
+  display: inline-block;
+  margin: 0 8px;
+  padding: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: #6c7a70;
+}
+
+.site-breadcrumb-shell .breadcrumb-link {
+  display: inline-block;
+  margin: 0;
+  padding: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: #2e7d32;
+  text-decoration: none;
+}
+
+.site-breadcrumb-shell .breadcrumb-link:hover,
+.site-breadcrumb-shell .breadcrumb-link:focus {
+  color: #1b5e20;
+  text-decoration: underline;
+}
+
+.site-breadcrumb-shell .breadcrumb-item.is-current span {
+  display: inline-block;
+  margin: 0;
+  padding: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: #37474f;
+  white-space: normal;
+  word-break: break-word;
+}
+
+/* Harmonize spacing for the content block immediately following the breadcrumb */
+.site-breadcrumb-shell + .container,
+.site-breadcrumb-shell + .page {
+  margin-top: 16px;
+}
+
+.site-breadcrumb-shell + .page {
+  padding-top: 0;
+}
+
+.site-breadcrumb-shell + .hero {
+  margin-top: 14px;
+}
+
+@media (max-width: 1024px) {
+  .site-breadcrumb-shell {
+    margin: 102px auto 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .site-breadcrumb-shell {
+    margin: 102px auto 0;
+    padding: 0 14px;
+  }
+
+  .site-breadcrumb-shell + .page {
+    margin-top: 14px;
+    padding-top: 0;
+  }
+}
+
+/* Contextual Related Resources Section */
+.related-resources {
+  max-width: 1200px;
+  margin: 28px auto 12px;
+  padding: 20px 24px;
+  background-color: #ffffff;
+  border: 1px solid rgba(46, 125, 50, 0.16);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+.related-resources h2 {
+  margin: 0 0 12px;
+  padding: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1b5e20;
+  text-align: left;
+}
+
+.related-resources h2::after {
+  display: none;
+}
+
+.related-links-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.related-link-card {
+  display: block;
+  padding: 14px 16px;
+  background-color: #f8faf8;
+  border: 1px solid rgba(46, 125, 50, 0.14);
+  border-radius: 8px;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.related-link-card:hover,
+.related-link-card:focus {
+  transform: translateY(-2px);
+  border-color: #2e7d32;
+  box-shadow: 0 4px 10px rgba(46, 125, 50, 0.12);
+}
+
+.related-link-title {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #2e7d32;
+  margin-bottom: 4px;
+}
+
+.related-link-desc {
+  display: block;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #4a5a4e;
+}
+
+@media (max-width: 768px) {
+  .related-resources {
+    margin: 20px 14px 10px;
+    padding: 16px;
+  }
+}
+
+/* Footer Navigation Links */
+.site-footer {
+  background-color: #263238;
+  color: #ffffff;
+  text-align: center;
+  padding: 1.5rem 1rem;
+  margin-top: 2rem;
+  font-family: 'Poppins', sans-serif;
+}
+
+.footer-nav-links {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem 1.25rem;
+  margin: 0 auto 0.9rem;
+  padding: 0;
+  max-width: 1100px;
+}
+
+.footer-nav-links a {
+  color: #c8e6c9;
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.footer-nav-links a:hover,
+.footer-nav-links a:focus {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.footer-copy {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #cfd8dc;
+}

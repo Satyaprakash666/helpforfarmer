@@ -87,12 +87,13 @@ document.addEventListener('DOMContentLoaded', function() {
             if (data.error) {
                 loadingContainer.style.display = 'none';
                 resultDiv.innerHTML = `<div class="error">${data.error}</div>`;
+                console.log(data.status)
                 document.getElementById("map").style.display = "none";
             } else {
                 loadingContainer.style.display = 'none';
                 const resultCount = data.cold_storage.length;
                 resultDiv.innerHTML = `
-                    <h3>Found ${resultCount} Cold Storage Facilities${data.has_more ? ' (showing first ' + resultCount + ')' : ''} within ${radius}km:</h3>
+                    <h2>Found ${resultCount} Cold Storage Facilities${data.has_more ? ' (showing first ' + resultCount + ')' : ''} within ${radius}km:</h2>
                     <ul class="facility-list">
                 `;
                 

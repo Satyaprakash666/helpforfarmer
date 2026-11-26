@@ -1,22 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HelpForFarmer - Plant Disease Prediction</title>
+  {% include 'partials/seo_head.html' %}
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
   <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}">
   <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/disease.css') }}">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-analytics.js"></script>
+
 
 </head>
 <body>
   <!-- Navigation Bar -->
-  <div id="navbar-placeholder"></div>
+  <div id="navbar-placeholder">{% include 'navbar.html' %}</div>
+
+  {% include 'partials/breadcrumbs.html' %}
 
   <!-- Hero Section -->
   <section class="page">
@@ -46,7 +44,7 @@
       
       <div class="preview-container" id="preview-container" style="display: none;">
         <div class="image-preview">
-          <img id="image-preview" src="" alt="Preview">
+          <img id="image-preview" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Uploaded plant leaf preview">
           <button id="remove-image" class="remove-btn">
             <i class="fas fa-times"></i>
           </button>
@@ -72,11 +70,12 @@
     </div>
   </section>
 
+  {% include 'partials/related_links.html' %}
+
   <!-- Footer -->
-  <div id="footer-placeholder"></div>
+  <div id="footer-placeholder">{% include 'footer.html' %}</div>
   
   <script src="{{ url_for('static', filename='js/disease.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/firebase.js') }}"></script>
   <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
 
 </body>

@@ -17,6 +17,11 @@ window.onload = function () {
             loadingContainer.style.display = 'none';
             container.innerHTML = "";
 
+            if (data.error) {
+                container.innerHTML = '<p class="message error">Error loading tools. Please try again later.</p>';
+                return;
+            }
+
             if (!data.tools || data.tools.length === 0) {
                 container.innerHTML = '<p class="message">No tools uploaded yet.</p>';
                 return;
@@ -33,7 +38,7 @@ window.onload = function () {
                 const content = document.createElement('div');
                 content.className = 'content';
                 
-                const title = document.createElement('h3');
+                const title = document.createElement('h2');
                 title.textContent = tool.title;
                 
                 // const description = document.createElement('p');

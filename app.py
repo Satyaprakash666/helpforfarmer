@@ -1,288 +1,36 @@
-from flask import Flask, request, jsonify, render_template
+from flask import Flask, Response, abort, redirect, request, jsonify, render_template, url_for
 from flask_cors import CORS
-import random, base64, os, numpy as np, requests
-from email.mime.text import MIMEText
+import base64, os, re, numpy as np, requests
+import xml.etree.ElementTree as ET
 from pymongo import MongoClient
-import gridfs, time
-import firebase_admin
-from firebase_admin import credentials, auth
-import json, base64
+import gridfs
 from tensorflow.keras.models import load_model
 from tensorflow.keras.preprocessing.image import load_img, img_to_array
 from io import BytesIO
 from dotenv import load_dotenv
-from googleapiclient.discovery import build
-from google.oauth2.credentials import Credentials
-from google.auth.transport.requests import Request
+
+from blog_data import BLOG_POSTS, BLOG_POSTS_BY_SLUG
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+ENV_PATH = os.path.join(BASE_DIR, ".env")
 
 app = Flask(__name__)
 CORS(app)
-load_dotenv() 
+load_dotenv(dotenv_path=ENV_PATH)
 
 MONGO_URI = os.environ.get("MONGO_URI")
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
+if not MONGO_URI and os.path.isfile(ENV_PATH):
+    load_dotenv(dotenv_path=ENV_PATH, override=True)
+    MONGO_URI = os.environ.get("MONGO_URI")
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
 GOOGLE_MAPS_API_KEY = os.environ.get("GOOGLE_MAPS_API_KEY")
 WEATHER_API_KEY = os.environ.get("WEATHER_API_KEY")
-TOKEN_JSON = os.environ.get("GMAIL_TOKEN_JSON")
-# FIREBASE_WEB_API_KEY = os.environ.get("FIREBASE_WEB_API_KEY")
-FIREBASE_ADMIN_JSON = os.environ.get("FIREBASE_SERVICE_ACCOUNT")
 
-
-SCOPES = ['https://www.googleapis.com/auth/gmail.send']
-
-
-client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=5000)
+client = MongoClient(MONGO_URI or "mongodb://localhost:27017", serverSelectionTimeoutMS=5000)
 db = client['help_for_farmer']
 fs = gridfs.GridFS(db, collection="tools")
-# MongoDB connection
-fs2 = gridfs.GridFS(db, collection="user")
 
-
-otp_storage = {}
-
-firebase_ready = False
-
-if FIREBASE_ADMIN_JSON:
-    try:
-        service_account_info = json.loads(FIREBASE_ADMIN_JSON)
-        fire_cred = credentials.Certificate(service_account_info)
-        firebase_admin.initialize_app(fire_cred)
-        firebase_ready = True
-        print("✅ Firebase Admin connected.")
-    except Exception as e:
-        print(f"⚠️ Firebase initialization failed: {e}")
-else:
-    print("⚠️ Warning: FIREBASE_SERVICE_ACCOUNT not found. Auth features will be disabled.")
-
-
-def get_gmail_service():
-    if not TOKEN_JSON:
-        raise Exception("GMAIL_TOKEN_JSON is missing in environment variables")
-    
-    creds_data = json.loads(TOKEN_JSON)
-    creds = Credentials.from_authorized_user_info(creds_data, SCOPES)
-
-    if creds.expired and creds.refresh_token:
-        try:
-            creds.refresh(Request())
-        except Exception as e:
-            raise Exception("Refresh token invalid. Regenerate GMAIL_TOKEN_JSON.") from e
-        
-    if not creds.valid:
-        raise Exception("Gmail credentials are invalid.")
-
-    return build('gmail', 'v1', credentials=creds)
-
-def send_otp(service, email, otp, name):
-    subject = "HelpForFarmer Login Verification - OTP Code Inside"
-    body = f"""
-<html>
-<head>
-<style>
-    body {{
-        font-family: 'Arial', sans-serif;
-        color: #333;
-        background-color: #f9f9f9;
-        margin: 0;
-        padding: 0;
-    }}
-
-    .container {{
-        max-width: 650px;
-        margin: 30px auto;
-        background-color: #ffffff;
-        padding: 30px;
-        border-radius: 10px;
-        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-    }}
-
-    h2, h3 {{
-        text-align: center;
-        margin: 20px 0;
-    }}
-
-    h2 {{
-        font-size: 28px;
-        color: #000000;
-        letter-spacing: 1px;
-    }}
-
-    h3 {{
-        color: #1a1a1a;
-    }}
-
-    p {{
-        font-size: 16px;
-        line-height: 1.6;
-    }}
-
-    ul {{
-        margin-left: 0;
-        padding-left: 0;
-        list-style: none;
-    }}
-
-    ul li {{
-        margin: 12px 0;
-        line-height: 1.5;
-        padding-left: 12px;
-        border-left: 4px solid #1a73e8;
-        background-color: #f0f7ff;
-        border-radius: 4px;
-        padding: 8px 12px;
-    }}
-
-    ul li strong {{
-        color: #1a73e8;
-        font-weight: 600;
-    }}
-
-    .otp-box {{
-        width: 80%;     
-        max-width: 330px;     
-        margin: 20px auto;
-        background: linear-gradient(90deg, #e3f2fd, #bbdefb);
-        border: 1px dashed #1a73e8;
-        padding: 15px;
-        text-align: center;
-        border-radius: 6px;
-        font-weight: bold;
-        font-size: 24px;
-        letter-spacing: 2px;
-        animation: fadeIn 1s ease-in-out;
-        color: #000000;
-    }}
-    @media (min-width: 768px) {{
-        .otp-box {{
-            width: 30%; 
-        }}
-    }}
-    
-
-    .security-notice {{
-        color: #c9302c;
-        font-weight: bold;
-        padding: 10px;
-        border-left: 4px solid #c9302c;
-        background-color: #fce8e6;
-        border-radius: 5px;
-    }}
-
-    .footer {{
-        font-size: 14px;
-        color: #666666;
-        text-align: center;
-        margin-top: 20px;
-    }}
-
-    a.btn {{
-        display: inline-block;
-        background-color: #1a73e8;
-        color: #ffffff !important;
-        text-decoration: none;
-        padding: 12px 24px;
-        border-radius: 5px;
-        font-weight: 600;
-        margin: 20px 0;
-    }}
-
-    a.btn:hover {{
-        background-color: #1558b0;
-        transition: 0.3s;
-    }}
-
-    hr {{
-        border: none;
-        border-top: 1px solid #e0e0e0;
-        margin: 30px 0;
-    }}
-
-    @keyframes fadeIn {{
-        0% {{opacity: 0; transform: translateY(-10px);}}
-        100% {{opacity: 1; transform: translateY(0);}}
-    }}
-
-    @media only screen and (max-width: 600px) {{
-        .container {{
-            width: 90% !important;
-            padding: 20px !important;
-        }}
-        h2 {{
-            font-size: 24px !important;
-        }}
-        .otp-box {{
-            font-size: 20px !important;
-            padding: 12px !important;
-        }}
-        a.btn {{
-            padding: 10px 20px !important;
-        }}
-        ul li {{
-            font-size: 14px !important;
-            padding: 6px 10px !important;
-        }}
-    }}
-</style>
-
-</head>
-<body>
-    <div class="container">
-        <p>Hello <strong>{name}</strong>,</p>
-
-        <p>Thank you for joining HelpForFarmer!<br>
-        We're thrilled to have you on board and help you farm smarter with technology.<br>
-        To securely access your account and start using all our farming tools, please use the One-Time Password (OTP) below:</p>
-
-        <p>🔐 <strong>Your One-Time Password (OTP) is:</strong></p>
-
-        <div class="otp-box"> <strong>{otp}</strong> </div>
-
-        <p>Please enter this code within the next <strong>5 minutes</strong> to verify your identity and continue securely.</p>
-
-        <div class="security-notice">
-            🚨 Security Notice:<br>
-            Do <strong>not</strong> share this OTP with anyone — not even HelpForFarmer staff. This OTP is strictly private and helps protect your account from unauthorized access.
-        </div>
-
-        <hr>
-
-        <h3>🌿 Why Use HelpForFarmer?</h3>
-        <ul>
-            <li>🌱 <strong>AI-Based Crop Disease Detection</strong> – Upload a photo and get instant diagnosis.</li>
-            <li>🏭 <strong>Nearby Cold Storage Finder</strong> – Use our map tool to locate and navigate to storage facilities.</li>
-            <li>📖 <strong>Expert Crop Guidance</strong> – Know what to plant, when to plant, and how to grow smarter.</li>
-            <li>☀️ <strong>Weather Forecast</strong> – Stay prepared with real-time weather updates and detailed 5-day forecasts for your farming region.</li>
-            <li>🛠️ <strong>Tool & Technology Info</strong> – Explore the latest agricultural tools and technologies shared through our platform to stay ahead in modern farming.</li>
-        </ul>
-
-        <p>Your one login opens access to a full suite of features designed for modern-day farming — powered by technology, made for you.</p>
-
-        <a href="https://helpforfarmer.onrender.com" class="btn">Visit HelpForFarmer</a>
-
-        <hr>
-
-        <p>If you did not make this login request, you can safely ignore this email. No changes will be made without entering the OTP.</p>
-
-        <div class="footer">
-            <p>Need help? Contact us at: <strong>helpforfarmer@gmail.com</strong></p>
-            <p>Thank you,<br>
-            <strong>HelpForFarmer Security Team</strong><br>
-            🌐 <a href="https://helpforfarmer.onrender.com">Visit HelpForFarmer</a><br>
-            <em>Growing with technology — for every farmer.</em></p>
-        </div>
-    </div>
-</body>
-</html>
-    """
-    message = MIMEText(body, "html")
-    message['to'] = email
-    message['subject'] = subject
-
-    raw = base64.urlsafe_b64encode(message.as_bytes()).decode()
-    return service.users().messages().send(userId="me", body={'raw': raw}).execute()
-
-
-model = load_model('model/my_model.h5')
+model = load_model(os.path.join(BASE_DIR, 'model', 'my_model.h5'))
 code = {
     'Apple___Apple_scab': 0, 'Apple___Black_rot': 1, 'Apple___Cedar_apple_rust': 2, 'Apple___healthy': 3,
     'Blueberry___healthy': 4, 'Cherry_(including_sour)___Powdery_mildew': 5, 'Cherry_(including_sour)___healthy': 6,
@@ -300,39 +48,612 @@ code = {
 }
 inv_code = {v: k for k, v in code.items()}
 
+DEFAULT_PRODUCTION_SITE_URL = "https://helpforfarmer.onrender.com"
+SITE_NAME = "HelpForFarmer"
+SITE_DESCRIPTION = (
+    "HelpForFarmer is a digital agricultural assistance platform offering AI plant "
+    "disease prediction, weather forecasts, cold storage lookup, farming tools "
+    "information, and AI crop guidance."
+)
+SITE_LOGO_PATH = "images/favicon.png"
+DEFAULT_OG_IMAGE_PATH = "images/og-default.jpg"
+
+
+def get_site_url():
+    raw_url = (os.environ.get("SITE_URL") or DEFAULT_PRODUCTION_SITE_URL).strip().rstrip("/")
+    if raw_url.startswith("http://"):
+        raw_url = "https://" + raw_url[len("http://"):]
+    elif not raw_url.startswith("https://"):
+        raw_url = "https://" + raw_url.lstrip("/")
+    return raw_url
+
+
+SEO_METADATA = {
+    "home": {
+        "title": "HelpForFarmer — Digital Agricultural Assistance",
+        "description": "HelpForFarmer offers AI crop disease detection, local weather forecasts, cold storage locator, farming tools, and AI crop guidance for farmers.",
+        "og_type": "website",
+        "image": "images/og-default.jpg",
+        "breadcrumb_label": None,
+        "related_links": [],
+    },
+    "tools": {
+        "title": "Modern Agricultural Tools & Equipment | HelpForFarmer",
+        "description": "Explore modern agricultural tools and farming technologies on HelpForFarmer, complete with photos, detailed descriptions, and direct buying links.",
+        "og_type": "website",
+        "image": "images/drone.jpg",
+        "breadcrumb_label": "Agricultural Tools",
+        "related_links": [
+            {
+                "path": "/disease",
+                "label": "AI Plant Disease Prediction",
+                "summary": "Upload a leaf image to diagnose crop diseases early and plan protective treatments.",
+            },
+            {
+                "path": "/ask-ai",
+                "label": "Ask AI Crop Assistant",
+                "summary": "Get crop-specific growing conditions, care tips, and harvest advice for your farm.",
+            },
+            {
+                "path": "/storage",
+                "label": "Cold Storage Locator",
+                "summary": "Find nearby cold storage facilities by PIN code to preserve harvested produce.",
+            },
+            {
+                "path": "/blog/",
+                "label": "Farming Guides & Blog",
+                "summary": "Read practical articles on crop health, weather planning, and Ask-AI guidance.",
+            },
+        ],
+    },
+    "disease": {
+        "title": "AI Plant & Crop Disease Prediction | HelpForFarmer",
+        "description": "Upload a plant leaf photo for instant AI crop disease prediction and confidence scores to spot leaf infections early and protect your harvest.",
+        "og_type": "website",
+        "image": "images/Keep_Garden-Header.jpg",
+        "breadcrumb_label": "Disease Prediction",
+        "related_links": [
+            {
+                "path": "/ask-ai",
+                "label": "Ask AI Crop Care Assistant",
+                "summary": "Look up care instructions, soil conditions, and disease recovery steps for any crop.",
+            },
+            {
+                "path": "/weather",
+                "label": "Agricultural Weather Forecast",
+                "summary": "Track local humidity, rainfall, and temperature trends that influence plant health.",
+            },
+            {
+                "path": "/blog/how-to-identify-plant-diseases-from-leaf-pictures/",
+                "label": "Guide: Identify Plant Diseases from Leaf Pictures",
+                "summary": "Step-by-step tips on leaf inspection, photo capture, and confirming AI results.",
+            },
+        ],
+    },
+    "storage": {
+        "title": "Find Cold Storage Facilities Near You | HelpForFarmer",
+        "description": "Find nearby cold storage facilities by PIN code and search radius on an interactive map, with ratings, addresses, and directions on HelpForFarmer.",
+        "og_type": "website",
+        "image": "images/NE-Cold-Storage-Rendering.jpg",
+        "breadcrumb_label": "Cold Storage Locator",
+        "related_links": [
+            {
+                "path": "/weather",
+                "label": "Local Weather Forecast",
+                "summary": "Check local temperature and rain forecasts before harvesting and transporting crops.",
+            },
+            {
+                "path": "/tools",
+                "label": "Modern Farming Tools",
+                "summary": "Browse agricultural tools and equipment for efficient harvesting and handling.",
+            },
+            {
+                "path": "/blog/",
+                "label": "Farming Guides & Blog",
+                "summary": "Explore HelpForFarmer's practical guides on crop protection and farm planning.",
+            },
+        ],
+    },
+    "weather": {
+        "title": "Farm & Agricultural Weather Forecast | HelpForFarmer",
+        "description": "Check real-time local weather, air quality, humidity, wind speed, hourly updates, and 5-day forecasts by city or location to plan farm operations.",
+        "og_type": "website",
+        "image": "images/cloud-weather-with-sun-and-rain-vector-17952012.jpg",
+        "breadcrumb_label": "Weather Forecast",
+        "related_links": [
+            {
+                "path": "/disease",
+                "label": "AI Plant Disease Prediction",
+                "summary": "Detect moisture- and weather-related leaf infections early using AI diagnosis.",
+            },
+            {
+                "path": "/storage",
+                "label": "Cold Storage Locator",
+                "summary": "Locate nearby cold storage facilities to safeguard harvests during heat or rain.",
+            },
+            {
+                "path": "/blog/weather-forecast-for-farmers/",
+                "label": "Guide: Weather Forecast for Farmers",
+                "summary": "Learn how to use 5-day forecasts to schedule irrigation, spraying, and harvest.",
+            },
+        ],
+    },
+    "ask_ai": {
+        "title": "Ask AI Crop & Plant Care Assistant | HelpForFarmer",
+        "description": "Ask our AI assistant for detailed crop and plant guidance, including growing conditions, care tips, common issues, and harvest advice for your farm.",
+        "og_type": "website",
+        "image": "images/close-up.jpg",
+        "breadcrumb_label": "Ask AI",
+        "related_links": [
+            {
+                "path": "/disease",
+                "label": "AI Plant Disease Prediction",
+                "summary": "Upload a leaf photo for instant visual diagnosis of common plant diseases.",
+            },
+            {
+                "path": "/weather",
+                "label": "Agricultural Weather Forecast",
+                "summary": "Check real-time local weather and 5-day forecasts to time irrigation and care.",
+            },
+            {
+                "path": "/blog/ai-farming-assistant/",
+                "label": "Guide: How Ask-AI Helps Farmers",
+                "summary": "Tips for framing clear farming questions and verifying AI crop advice.",
+            },
+        ],
+    },
+    "about": {
+        "title": "About HelpForFarmer — Agricultural Mission & Team",
+        "description": "Learn about HelpForFarmer, our mission to support sustainable farming with AI and digital tools, our core values, and the team behind the platform.",
+        "og_type": "website",
+        "image": "images/about.png",
+        "breadcrumb_label": "About",
+        "related_links": [
+            {
+                "path": "/disease",
+                "label": "AI Disease Prediction",
+                "summary": "Identify crop leaf diseases early with our TensorFlow-powered image classifier.",
+            },
+            {
+                "path": "/weather",
+                "label": "Weather Forecast Dashboard",
+                "summary": "Access local weather conditions, air quality, and 5-day farm forecasts.",
+            },
+            {
+                "path": "/storage",
+                "label": "Cold Storage Locator",
+                "summary": "Search nearby cold storage facilities by PIN code and distance radius.",
+            },
+            {
+                "path": "/tools",
+                "label": "Agricultural Tools Information",
+                "summary": "Browse modern farming equipment and technology descriptions.",
+            },
+            {
+                "path": "/ask-ai",
+                "label": "Ask AI Crop Assistant",
+                "summary": "Query AI-powered growing, care, and harvest guidance for any crop.",
+            },
+            {
+                "path": "/blog/",
+                "label": "Farming Guides & Blog",
+                "summary": "Read in-depth agricultural articles on leaf diagnosis, weather, and Ask-AI.",
+            },
+        ],
+    },
+    "blog_index": {
+        "title": "Farming Guides and Agricultural Blog | HelpForFarmer",
+        "description": "Read practical farming guides on crop disease identification, weather forecasting for farm planning, and using HelpForFarmer's Ask-AI crop assistant.",
+        "og_type": "website",
+        "image": "images/og-default.jpg",
+        "breadcrumb_label": "Blog",
+        "related_links": [
+            {
+                "path": "/ask-ai",
+                "label": "Ask AI Crop Assistant",
+                "summary": "Get instant growing conditions, care tips, common issues, and harvest guidance.",
+            },
+            {
+                "path": "/disease",
+                "label": "AI Disease Prediction",
+                "summary": "Upload a leaf image to screen plants for 38 common crop-leaf classes.",
+            },
+            {
+                "path": "/weather",
+                "label": "Weather Forecast Dashboard",
+                "summary": "View live weather conditions, air quality, and 5-day farm forecasts.",
+            },
+            {
+                "path": "/storage",
+                "label": "Cold Storage Locator",
+                "summary": "Locate nearby cold storage facilities by PIN code and search radius.",
+            },
+            {
+                "path": "/tools",
+                "label": "Agricultural Tools Information",
+                "summary": "Discover modern agricultural equipment and farming technologies.",
+            },
+        ],
+    },
+    "blog_post": {
+        "title": "HelpForFarmer Blog Article",
+        "description": "Practical agricultural guidance from HelpForFarmer.",
+        "og_type": "article",
+        "image": "images/og-default.jpg",
+        "breadcrumb_label": "Article",
+        "related_links": [
+            {
+                "path": "/ask-ai",
+                "label": "Ask AI Crop Assistant",
+                "summary": "Ask crop-specific growing, care, and harvest questions in Ask-AI.",
+            },
+            {
+                "path": "/disease",
+                "label": "AI Disease Prediction",
+                "summary": "Upload a clear leaf picture to check for common plant leaf diseases.",
+            },
+            {
+                "path": "/weather",
+                "label": "Weather Forecast Dashboard",
+                "summary": "Check 3-hour and 5-day forecasts to time irrigation and spraying.",
+            },
+            {
+                "path": "/storage",
+                "label": "Cold Storage Locator",
+                "summary": "Find nearby cold storage facilities by PIN code after harvest.",
+            },
+        ],
+    },
+}
+
+
+INDEXABLE_ENDPOINTS = [
+    "home",
+    "tools",
+    "disease",
+    "storage",
+    "weather",
+    "ask_ai",
+    "about",
+    "blog_index",
+]
+
+
+def _resolve_social_image_url(image_rel_path, site_url):
+    candidate = image_rel_path or DEFAULT_OG_IMAGE_PATH
+    static_file = os.path.join(app.static_folder, candidate)
+    if not os.path.isfile(static_file):
+        candidate = DEFAULT_OG_IMAGE_PATH
+    return f"{site_url}{url_for('static', filename=candidate)}"
+
+
+def build_organization_schema(site_url):
+    logo_url = f"{site_url}{url_for('static', filename=SITE_LOGO_PATH)}"
+    return {
+        "@type": "Organization",
+        "@id": f"{site_url}/#organization",
+        "name": SITE_NAME,
+        "url": f"{site_url}/",
+        "description": SITE_DESCRIPTION,
+        "logo": {
+            "@type": "ImageObject",
+            "url": logo_url,
+            "width": 512,
+            "height": 512,
+        },
+    }
+
+
+def build_website_schema(site_url):
+    return {
+        "@type": "WebSite",
+        "@id": f"{site_url}/#website",
+        "name": SITE_NAME,
+        "url": f"{site_url}/",
+        "description": SEO_METADATA["home"]["description"],
+        "publisher": {"@id": f"{site_url}/#organization"},
+    }
+
+
+def build_article_schema(article, site_url, canonical_url, fallback_description):
+    if not article or not article.get("headline"):
+        return None
+
+    schema = {
+        "@type": article.get("schema_type", "BlogPosting"),
+        "@id": f"{canonical_url}#article",
+        "headline": article["headline"],
+        "description": article.get("description") or fallback_description,
+        "url": canonical_url,
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": canonical_url,
+        },
+        "publisher": {"@id": f"{site_url}/#organization"},
+        "isPartOf": {"@id": f"{site_url}/#website"},
+    }
+
+    if article.get("image"):
+        candidate = article["image"]
+        if os.path.isfile(os.path.join(app.static_folder, candidate)):
+            schema["image"] = f"{site_url}{url_for('static', filename=candidate)}"
+    if article.get("datePublished"):
+        schema["datePublished"] = article["datePublished"]
+    if article.get("dateModified"):
+        schema["dateModified"] = article["dateModified"]
+    if article.get("author"):
+        author_val = article["author"]
+        if isinstance(author_val, dict):
+            schema["author"] = author_val
+        else:
+            schema["author"] = {
+                "@type": article.get("author_type", "Person"),
+                "name": author_val,
+            }
+    if article.get("articleBody"):
+        schema["articleBody"] = article["articleBody"]
+
+    return schema
+
+
+def build_seo_context(page_key, **overrides):
+    meta = SEO_METADATA[page_key]
+    site_url = get_site_url()
+    if overrides.get("canonical_path"):
+        canonical_path = overrides["canonical_path"]
+    elif page_key == "home":
+        canonical_path = "/"
+    else:
+        canonical_path = url_for(request.endpoint, **(overrides.get("url_kwargs") or {}))
+    canonical_url = f"{site_url}{canonical_path}"
+
+    title = overrides.get("title") or meta["title"]
+    description = overrides.get("description") or meta["description"]
+    og_title = overrides.get("og_title") or title
+    og_description = overrides.get("og_description") or description
+    og_type = overrides.get("og_type") or meta.get("og_type", "website")
+    og_image = _resolve_social_image_url(overrides.get("image") or meta.get("image"), site_url)
+    twitter_card = overrides.get("twitter_card") or "summary_large_image"
+    twitter_title = overrides.get("twitter_title") or og_title
+    twitter_description = overrides.get("twitter_description") or og_description
+    twitter_image = overrides.get("twitter_image") or og_image
+
+    breadcrumbs = overrides.get("breadcrumbs")
+    if breadcrumbs is None:
+        breadcrumb_label = meta.get("breadcrumb_label")
+        if page_key != "home" and breadcrumb_label:
+            breadcrumbs = [
+                {"name": "Home", "path": "/"},
+                {"name": breadcrumb_label, "path": canonical_path},
+            ]
+        else:
+            breadcrumbs = []
+
+    breadcrumb_schema = None
+    if breadcrumbs:
+        breadcrumb_schema = {
+            "@type": "BreadcrumbList",
+            "@id": f"{canonical_url}#breadcrumb",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": idx,
+                    "name": crumb["name"],
+                    "item": f"{site_url}{crumb['path']}",
+                }
+                for idx, crumb in enumerate(breadcrumbs, start=1)
+            ],
+        }
+
+    graph = [
+        build_organization_schema(site_url),
+        build_website_schema(site_url),
+    ]
+    if breadcrumb_schema:
+        graph.append(breadcrumb_schema)
+
+    article_schema = build_article_schema(
+        overrides.get("article"),
+        site_url,
+        canonical_url,
+        description,
+    )
+    if article_schema:
+        graph.append(article_schema)
+
+    structured_data = {
+        "@context": "https://schema.org",
+        "@graph": graph,
+    }
+
+    return {
+        "site_name": SITE_NAME,
+        "title": title,
+        "description": description,
+        "canonical_url": canonical_url,
+        "og_title": og_title,
+        "og_description": og_description,
+        "og_type": og_type,
+        "og_image": og_image,
+        "twitter_card": twitter_card,
+        "twitter_title": twitter_title,
+        "twitter_description": twitter_description,
+        "twitter_image": twitter_image,
+        "breadcrumbs": breadcrumbs,
+        "breadcrumb_schema": breadcrumb_schema,
+        "structured_data": structured_data,
+        "related_links": overrides.get("related_links", meta.get("related_links", [])),
+    }
+
+
+def _redirect_with_query(endpoint, **values):
+    target = url_for(endpoint, **values)
+    if request.query_string:
+        target = f"{target}?{request.query_string.decode('utf-8')}"
+    return redirect(target, code=301)
+
+
+def _extract_article_plain_text(post):
+    parts = [post["title"]]
+    for section in post["sections"]:
+        parts.append(section["heading"])
+        parts.extend(section["paragraphs"])
+        parts.extend(section.get("bullets", []))
+        for sub in section.get("subsections", []):
+            parts.append(sub["heading"])
+            parts.extend(sub["paragraphs"])
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", " ".join(parts))).strip()
+
+
 @app.route('/')
-@app.route('/index')
-@app.route('/login')
-def index():
-    return render_template('index.html')
+def home():
+    return render_template('home.html', seo=build_seo_context('home'))
+
 
 @app.route('/home')
-def home():
-    return render_template('home.html')
+@app.route('/index')
+def home_legacy_redirect():
+    return _redirect_with_query('home')
+
 
 @app.route('/tools')
 def tools():
-    return render_template('tools.html')
+    return render_template('tools.html', seo=build_seo_context('tools'))
+
 
 @app.route('/disease')
 def disease():
-    return render_template('disease.html')
+    return render_template('disease.html', seo=build_seo_context('disease'))
+
 
 @app.route('/storage')
 def storage():
-    return render_template('storage.html', API_KEY=GOOGLE_MAPS_API_KEY)
+    return render_template('storage.html', API_KEY=GOOGLE_MAPS_API_KEY, seo=build_seo_context('storage'))
+
 
 @app.route('/weather')
 def weather():
-    return render_template('weather.html')
+    return render_template('weather.html', API_KEY=WEATHER_API_KEY, seo=build_seo_context('weather'))
+
+
+@app.route('/ask-ai')
+def ask_ai():
+    return render_template('ask-AI.html', seo=build_seo_context('ask_ai'))
+
 
 @app.route('/ask-AI')
-def ask_ai():
-    return render_template('ask-AI.html')
+def ask_ai_legacy_redirect():
+    return _redirect_with_query('ask_ai')
+
 
 @app.route('/about')
 def about():
-    return render_template('about.html')
+    return render_template('about.html', seo=build_seo_context('about'))
+
+
+@app.route('/blog/')
+def blog_index():
+    return render_template(
+        'blog.html',
+        posts=BLOG_POSTS,
+        seo=build_seo_context('blog_index'),
+    )
+
+
+@app.route('/blog')
+def blog_index_redirect():
+    return _redirect_with_query('blog_index')
+
+
+@app.route('/blog/<slug>/')
+def blog_post(slug):
+    post = BLOG_POSTS_BY_SLUG.get(slug)
+    if not post:
+        abort(404)
+
+    canonical_path = url_for('blog_post', slug=slug)
+    seo = build_seo_context(
+        'blog_post',
+        canonical_path=canonical_path,
+        title=post['seo_title'],
+        description=post['meta_description'],
+        og_type='article',
+        image=post['image'],
+        breadcrumbs=[
+            {'name': 'Home', 'path': '/'},
+            {'name': 'Blog', 'path': '/blog/'},
+            {'name': post['short_title'], 'path': canonical_path},
+        ],
+        article={
+            'schema_type': 'BlogPosting',
+            'headline': post['title'],
+            'description': post['meta_description'],
+            'image': post['image'],
+            'datePublished': post['date_published'],
+            'dateModified': post['date_modified'],
+            'author': post['author'],
+            'author_type': post.get('author_type', 'Organization'),
+            'articleBody': _extract_article_plain_text(post),
+        },
+    )
+    other_posts = [p for p in BLOG_POSTS if p['slug'] != slug]
+    return render_template('blog_post.html', post=post, other_posts=other_posts, seo=seo)
+
+
+@app.route('/blog/<slug>')
+def blog_post_redirect(slug):
+    if slug not in BLOG_POSTS_BY_SLUG:
+        abort(404)
+    return _redirect_with_query('blog_post', slug=slug)
+
+
+@app.route('/sitemap.xml')
+def sitemap_xml():
+    site_url = get_site_url()
+    urlset = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+
+    seen_urls = set()
+    for endpoint in INDEXABLE_ENDPOINTS:
+        path = "/" if endpoint == "home" else url_for(endpoint)
+        loc = f"{site_url}{path}"
+        if loc in seen_urls:
+            continue
+        seen_urls.add(loc)
+        url_el = ET.SubElement(urlset, "url")
+        loc_el = ET.SubElement(url_el, "loc")
+        loc_el.text = loc
+
+    for post in BLOG_POSTS:
+        path = url_for('blog_post', slug=post['slug'])
+        loc = f"{site_url}{path}"
+        if loc in seen_urls:
+            continue
+        seen_urls.add(loc)
+        url_el = ET.SubElement(urlset, "url")
+        loc_el = ET.SubElement(url_el, "loc")
+        loc_el.text = loc
+        lastmod = post.get("date_modified") or post.get("date_published")
+        if lastmod:
+            lastmod_el = ET.SubElement(url_el, "lastmod")
+            lastmod_el.text = lastmod
+
+    xml_bytes = ET.tostring(urlset, encoding="utf-8", xml_declaration=True)
+    return Response(xml_bytes, status=200, mimetype="application/xml")
+
+
+@app.route('/robots.txt')
+def robots_txt():
+    lines = [
+        "User-agent: *",
+        "Allow: /",
+        "Disallow: /predict",
+        "Disallow: /get-cold-storage",
+        "Disallow: /get_crop_info",
+        "",
+        f"Sitemap: {get_site_url()}/sitemap.xml",
+        "",
+    ]
+    return Response("\n".join(lines), status=200, mimetype="text/plain")
 
 @app.route('/navbar')
 def navbar():
@@ -345,141 +666,6 @@ def footer():
 @app.route('/get-api-key')
 def get_api_key():
     return jsonify({'apiKey': WEATHER_API_KEY})
-
-
-@app.route('/send-otp', methods=['POST'])
-def send_otp_route():
-    data = request.get_json()
-    email = data.get('email')
-    name = data.get('name')
-
-    if not email:
-        return jsonify({"error": "Email is required"}), 400
-
-    try:
-
-        # import firebase_admin
-        print("Apps before auth:", firebase_admin._apps)
-
-        if not firebase_admin._apps:
-            print("Firebase app missing. Reinitializing...")
-            service_account_info = json.loads(os.environ["FIREBASE_SERVICE_ACCOUNT"])
-            cred = credentials.Certificate(service_account_info)
-            firebase_admin.initialize_app(cred)
-
-        is_user = auth.get_user_by_email(email)
-
-
-        # is_user = auth.get_user_by_email(email)
-        return jsonify({"error": "Email is already registered. Please login instead."}), 400
-    except auth.UserNotFoundError:
-        # Email not registered, continue
-        pass
-    except Exception as e:
-
-        if "Malformed email address" in str(e):
-            return jsonify({
-                "error": "The email address format is incorrect. Please enter a valid email address.",
-                "errorCode": "invalid-email"
-            }), 400
-        
-        return jsonify({"error": str(e)}), 500
-
-    otp = str(random.randint(100000, 999999))
-    
-    try:
-        service = get_gmail_service()  
-        send_otp(service, email, otp, name)
-        otp_storage[email.lower()] = otp
-
-        return jsonify({"message": "✅ OTP sent successfully"}), 200
-    except Exception as e:
-        return jsonify({"error": "OTP could not be sent at the moment. Please try again later."}), 500
-    
-
-@app.route('/verify-otp', methods=['POST'])
-def verify_otp():
-    data = request.get_json()
-    email = data.get('email')
-    otp = data.get('otp')
-    if not email or not otp:
-        return jsonify({"error": "Email and OTP required"}), 400
-    stored_otp = otp_storage.get(email.lower())
-    if otp == stored_otp:
-        return jsonify({"message": "OTP verified"}), 200
-    return jsonify({"error": "OTP is invalid or expired. Please verify again."}), 400
-
-
-@app.route('/register', methods=['POST'])
-def register_user_with_otp():
-    try:
-        data = request.json
-        email = data.get('email')
-        name = data.get('name')
-        password = data.get('password')
-        otp = data.get('otp')
-
-        if not all([email, name, password, otp]):
-            return jsonify({"error": "Please fill in all fields and verify OTP.", "errorCode": "missing-fields"}), 400
-
-        stored_otp = otp_storage.get(email.lower())
-        if not stored_otp or str(otp).strip() != str(stored_otp).strip():
-            return jsonify({"error": "OTP is invalid or expired", "errorCode": "invalid-otp"}), 400
-
-        try:
-            user_record = auth.create_user(
-                email=email,
-                password=password,
-                display_name=name
-            )
-        except Exception as e:
-            msg_lower = str(e).lower()
-            error_code = "firebase-error"
-            error_message = "Server error occurred while creating account. Please try again later."
-
-            if "already exists" in msg_lower:
-                error_code = "user-exists"
-                error_message = "This email is already registered. Please use another email or login."
-
-            elif "invalid email" in msg_lower:
-                error_code = "invalid-email"
-                error_message = "Please enter a valid email address."
-
-            elif "password must be a" in msg_lower or "weak password" in msg_lower:
-                error_code = "weak-password"
-                error_message = "Password should contain at least 6 characters."
-                error_message = "Password is too weak. Please use a stronger password."
-
-            elif "operation not allowed" in msg_lower:
-                error_code = "operation-not-allowed"
-                error_message = "Email/password accounts are not enabled. Please contact support."
-
-            # print(str(e))
-
-            return jsonify({"errorCode": error_code,"error": error_message}), 400
-
-        del otp_storage[email.lower()]
-        store_resp = store_user(email=email, name=name)
-
-        response = {
-            "message": "User created successfully",
-            # "uid": user_record.uid,
-            "email": user_record.email,
-            "name": user_record.display_name,
-        }
-        return jsonify(response)
-
-    except Exception as e:
-        # print(str(e))
-        return jsonify({"error": "An unexpected server error occurred. Please try again later.", "errorCode": "server-error"}), 500
-    
-
-@app.route('/signIn', methods=['POST'])
-def login_user():
-    data = request.get_json()
-    if not all([data.get('email'), data.get('password')]):
-        return jsonify({"error": "Email and password are required"}), 400
-    return jsonify({"message": "Login successful"}), 200
 
 @app.route('/predict', methods=['POST'])
 def predict():
@@ -518,37 +704,11 @@ def get_tools():
         print(f"Error retrieving tools: {str(e)}")  # Debug log
         return jsonify({'error': f'Error retrieving tools: {e}'})
 
-# @app.route('/get-cold-storage', methods=['POST'])
-# def get_cold_storage():
-#     pincode = request.form['pincode']
-#     radius = int(request.form.get('radius', 10)) * 1000
-#     geocode_url = f"https://maps.gomaps.pro/maps/api/geocode/json?address={pincode}&key={GOOGLE_MAPS_API_KEY}"
-#     geo_res = requests.get(geocode_url).json()
-#     if not geo_res.get('results'):
-#         return jsonify({"error": "Invalid PIN code"})
-#     loc = geo_res['results'][0]['geometry']['location']
-#     nearby_url = (
-#         f"https://maps.gomaps.pro/maps/api/place/nearbysearch/json?"
-#         f"location={loc['lat']},{loc['lng']}&radius={radius}&keyword=cold+storage&key={GOOGLE_MAPS_API_KEY}"
-#     )
-#     nearby_res = requests.get(nearby_url).json()
-#     cold_storage = [{
-#         "name": p.get('name'),
-#         "address": p.get('vicinity'),
-#         "lat": p['geometry']['location']['lat'],
-#         "lng": p['geometry']['location']['lng'],
-#         "rating": p.get('rating', 'No rating'),
-#         "place_id": p.get('place_id')
-#     } for p in nearby_res.get('results', [])]
-#     return jsonify({"cold_storage": cold_storage, "has_more": 'next_page_token' in nearby_res})
-
-
 @app.route('/get-cold-storage', methods=['POST'])
 def get_cold_storage():
     pincode = request.form['pincode']
     radius = int(request.form.get('radius', 10)) * 1000
 
-    # Correct Geocoding API URL
     geocode_url = (
         f"https://maps.googleapis.com/maps/api/geocode/json"
         f"?address={pincode}&key={GOOGLE_MAPS_API_KEY}"
@@ -557,19 +717,14 @@ def get_cold_storage():
     geo_res = requests.get(geocode_url).json()
 
     if geo_res.get('status') != "OK":
-
         return jsonify({
-            "error": "There is a problem.",
+            # "error": "There is a problem.",
+            "error": "You have exceeded your available API quota. Please check your billing account and add credits or upgrade your plan to continue using the service.",
             "status": geo_res.get('status')
         })
-        # return jsonify({
-        #     "error": geo_res.get('error_message', 'Geocoding failed'),
-        #     "status": geo_res.get('status')
-        # })
 
     loc = geo_res['results'][0]['geometry']['location']
 
-    # Correct Places Nearby API URL
     nearby_url = (
         f"https://maps.googleapis.com/maps/api/place/nearbysearch/json"
         f"?location={loc['lat']},{loc['lng']}"
@@ -596,110 +751,64 @@ def get_cold_storage():
     })
 
 
-
-
-# @app.route('/get_crop_info', methods=['POST'])
-# def get_crop_info():
-#     crop_name = request.get_json().get('crop')
-#     if not crop_name:
-#         return jsonify({"error": "No crop name provided"}), 400
-#     prompt = f"Provide detailed info about {crop_name}: growing conditions, care tips, issues, and harvest."
-#     payload = {"contents": [{"parts": [{"text": prompt}]}]}
-#     headers = {'Content-Type': 'application/json'}
-#     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
-#     # url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key={GEMINI_API_KEY}"
-#     response = requests.post(url, headers=headers, json=payload)
-#     if response.status_code == 200:
-#         result = response.json()
-#         text = result.get('candidates', [{}])[0].get('content', {}).get('parts', [{}])[0].get('text', '')
-#         return jsonify({"info": text})
-#     print(response.status_code, response.text)  # Debug log
-#     return jsonify({"error": "Failed to fetch crop info"}), 500
-
-
 @app.route('/get_crop_info', methods=['POST'])
 def get_crop_info():
     crop_name = request.get_json().get('crop')
+
     if not crop_name:
         return jsonify({"error": "No crop name provided"}), 400
-    # Payload for Gemini 3
+
+    # Payload for Groq
     payload = {
-        "contents": [{"parts": [{"text": f"Provide detailed info about {crop_name}: growing conditions, care tips, issues, and harvest."}]}],
-        "generationConfig": {
-            # NEW: Thinking level is unique to Gemini 3. 
-            # 'low' is fast; 'high' is for very complex reasoning.
-            "thinking_config": {"thinking_level": "low"},
-            "temperature": 1.0, # Recommended default for Gemini 3
-        }
+        "model": "openai/gpt-oss-120b",
+        "messages": [
+            {
+                "role": "user",
+                # "content": f"Provide detailed info about {crop_name}: growing conditions, care tips, issues, and harvest."
+                "content": "You are an agricultural assistant. Provide accurate, practical information about crop cultivation. Organize the answer using clear headings and short paragraphs or bullet points. STRICT FORMATTING RULE: Never use tables, Markdown tables, HTML tables, or rows and columns to present information. Do not use the pipe character | to organize content. Present all information as normal text under descriptive headings, with bullet points when appropriate. Cover growing conditions, climate, soil requirements, water management, fertilizers, care tips, common diseases and pests, and harvesting when relevant. Keep the answer concise, useful, and easy for farmers to read."
+            }
+        ],
+        "temperature": .8,
+        "max_tokens": 900
     }
-    headers = {'Content-Type': 'application/json'}
-    # URL updated to Gemini 3 Flash Preview
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key={GEMINI_API_KEY}"
+
+    headers = {
+        'Content-Type': 'application/json',
+        'Authorization': f'Bearer {GROQ_API_KEY}'
+    }
+
+    # Groq API endpoint
+    url = "https://api.groq.com/openai/v1/chat/completions"
+
     try:
-        response = requests.post(url, headers=headers, json=payload)
+        response = requests.post(
+            url,
+            headers=headers,
+            json=payload,
+            timeout=30
+        )
+
         if response.status_code == 200:
             result = response.json()
-            # Extraction logic remains the same
-            text = result.get('candidates', [{}])[0].get('content', {}).get('parts', [{}])[0].get('text', '')
+
+            # Extract the generated response
+            text = (
+                result.get('choices', [{}])[0]
+                .get('message', {})
+                .get('content', '')
+            )
+
             return jsonify({"info": text})
-            
-        return jsonify({"error": f"API Error: {response.text}"}), response.status_code
+
+        return jsonify({
+            "error": f"API Error: {response.text}"
+        }), response.status_code
+
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
 
 
-@app.route('/store_user', methods=['POST'])
-def store_user(email=None, name=None):
-    try:
-        # If email and name are not provided as arguments, read from request.json
-        if email is None or name is None:
-            data = request.json
-            email = data.get('email')
-            name = data.get('name')
-
-        if not email or not name:
-            return jsonify({'error': 'Email and name are required'}), 400
-
-        result = db.user.update_one(
-            {'email': email},          # filter
-            {'$set': {'name': name}},  # update
-            upsert=True                # insert if not exists
-        )
-
-        if result.matched_count > 0:
-            message = 'User updated successfully'
-        else:
-            message = 'User created successfully'
-
-        return jsonify({'message': message}), 200
-
-    except Exception as e:
-        return jsonify({'error': str(e)}), 500
-
-
-@app.route('/get_user', methods=['POST'])
-def get_user():
-    try:
-        email = request.json.get('email')
-        
-        if not email:
-            return jsonify({'error': 'Email is required'}), 400
-        # Get user data from MongoDB
-        user = db.user.find_one({'email': email})
-        
-        if user:
-            return jsonify({
-                'name': user['name'],
-                'email': user['email']
-            }), 200
-        else:
-            return jsonify({'error': 'User not found'}), 404
-            
-    except Exception as e:
-        return jsonify({'error': str(e)}), 500
-
-
 if __name__ == '__main__':
-    port = int(os.environ.get("PORT", 10000))
-    app.run(host='0.0.0.0', port=port)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host='0.0.0.0', port=port, debug=True)

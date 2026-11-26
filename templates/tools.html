@@ -1,32 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HelpForFarmer - Tools Information</title>
+  {% include 'partials/seo_head.html' %}
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
   <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}">
   <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/tools.css') }}">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
   
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-analytics.js"></script>
+
 </head>
 <body>
   
-  <div id="navbar-placeholder"></div>
+  <div id="navbar-placeholder">{% include 'navbar.html' %}</div>
+
+  {% include 'partials/breadcrumbs.html' %}
 
   <div class="container">
-    <h2>New Tools & Technologies</h2>
+    <h1>New Tools & Technologies</h1>
     <div id="tool-container"></div>
   </div>
 
-  
-  <div id="footer-placeholder"></div>
+  {% include 'partials/related_links.html' %}
+
+  <div id="footer-placeholder">{% include 'footer.html' %}</div>
 
   <script src="{{ url_for('static', filename='js/tools.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/firebase.js') }}"></script>
   <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
 </body>
 </html>

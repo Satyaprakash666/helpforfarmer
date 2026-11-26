@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% include 'partials/seo_head.html' %}
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/blog.css') }}">
+</head>
+<body>
+  <div id="navbar-placeholder">{% include 'navbar.html' %}</div>
+
+  {% include 'partials/breadcrumbs.html' %}
+
+  <main class="blog-main">
+    <article class="blog-article">
+      <header class="article-header">
+        <div class="blog-meta-row">
+          <span class="blog-badge">{{ post.category }}</span>
+          <span>By {{ post.author }}</span>
+          <span>Published <time datetime="{{ post.date_published }}">{{ post.date_published }}</time></span>
+          <span>{{ post.reading_time }}</span>
+        </div>
+        <h1>{{ post.title }}</h1>
+      </header>
+
+      <figure class="article-featured-figure">
+        <img
+          src="{{ url_for('static', filename=post.image) }}"
+          alt="{{ post.image_alt }}"
+          width="{{ post.image_width }}"
+          height="{{ post.image_height }}"
+          class="article-featured-img"
+          decoding="async"
+        >
+      </figure>
+
+      {% for section in post.sections %}
+      <section class="article-section">
+        <h2>{{ section.heading }}</h2>
+        {% for paragraph in section.paragraphs %}
+          <p>{{ paragraph | safe }}</p>
+        {% endfor %}
+        {% if section.bullets %}
+          <ul class="article-list">
+            {% for bullet in section.bullets %}
+              <li>{{ bullet }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {% for sub in section.subsections %}
+          <h3>{{ sub.heading }}</h3>
+          {% for sub_para in sub.paragraphs %}
+            <p>{{ sub_para | safe }}</p>
+          {% endfor %}
+        {% endfor %}
+      </section>
+      {% endfor %}
+
+      <aside class="ask-ai-cta-box" aria-label="HelpForFarmer assistant call to action">
+        <div class="ask-ai-cta-copy">
+          <h2>{{ post.cta.heading }}</h2>
+          <p>{{ post.cta.text }}</p>
+        </div>
+        <div class="ask-ai-cta-actions">
+          <a href="{{ post.cta.primary_url }}" class="btn-primary-seo">{{ post.cta.primary_label }}</a>
+          <a href="{{ post.cta.secondary_url }}" class="btn-secondary-seo">{{ post.cta.secondary_label }}</a>
+        </div>
+      </aside>
+    </article>
+
+    <section class="more-articles-section" aria-label="More farming articles">
+      <h2>More Guides on HelpForFarmer</h2>
+      <ul class="more-articles-list">
+        {% for other in other_posts %}
+          <li>
+            <a href="/blog/{{ other.slug }}/" class="more-article-link">
+              {{ other.title }}
+              <span class="more-article-meta">{{ other.category }} &middot; {{ other.reading_time }}</span>
+            </a>
+          </li>
+        {% endfor %}
+        <li>
+          <a href="/blog/" class="more-article-link">
+            Browse All Farming Guides
+            <span class="more-article-meta">View all published articles on HelpForFarmer</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  {% include 'partials/related_links.html' %}
+
+  <div id="footer-placeholder">{% include 'footer.html' %}</div>
+
+  <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+</body>
+</html>

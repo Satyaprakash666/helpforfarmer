@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% include 'partials/seo_head.html' %}
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/blog.css') }}">
+</head>
+<body>
+  <div id="navbar-placeholder">{% include 'navbar.html' %}</div>
+
+  {% include 'partials/breadcrumbs.html' %}
+
+  <main class="blog-main">
+    <section class="blog-hero">
+      <h1>Farming Guides &amp; Agricultural Blog</h1>
+      <p>
+        Practical, easy-to-follow articles to help farmers identify crop leaf issues early,
+        schedule fieldwork using weather forecasts, and get faster crop care insights with
+        HelpForFarmer's Ask-AI assistant.
+      </p>
+    </section>
+
+    <section class="ask-ai-cta-box" aria-label="Ask-AI agricultural assistant">
+      <div class="ask-ai-cta-copy">
+        <h2>Have a Crop or Plant Care Question?</h2>
+        <p>
+          Jump straight into HelpForFarmer's Ask-AI assistant to explore growing conditions,
+          care tips, common plant issues, and harvest guidance for your crops.
+        </p>
+      </div>
+      <div class="ask-ai-cta-actions">
+        <a href="/ask-ai" class="btn-primary-seo">Ask Your Farming Question</a>
+        <a href="/disease" class="btn-secondary-seo">Try Disease Prediction</a>
+      </div>
+    </section>
+
+    <section aria-label="Published farming articles">
+      <div class="blog-grid">
+        {% for post in posts %}
+        <article class="blog-card">
+          <a href="/blog/{{ post.slug }}/">
+            <img
+              src="{{ url_for('static', filename=post.image) }}"
+              alt="{{ post.image_alt }}"
+              width="{{ post.image_width }}"
+              height="{{ post.image_height }}"
+              class="blog-card-img"
+              decoding="async"
+            >
+          </a>
+          <div class="blog-card-body">
+            <div class="blog-meta-row">
+              <span class="blog-badge">{{ post.category }}</span>
+              <span>{{ post.reading_time }}</span>
+              <span>{{ post.date_published }}</span>
+            </div>
+            <h2>
+              <a href="/blog/{{ post.slug }}/">{{ post.title }}</a>
+            </h2>
+            <p class="blog-card-excerpt">{{ post.excerpt }}</p>
+            <a href="/blog/{{ post.slug }}/" class="btn-primary-seo">Read Article</a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+
+  {% include 'partials/related_links.html' %}
+
+  <div id="footer-placeholder">{% include 'footer.html' %}</div>
+
+  <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+</body>
+</html>

@@ -1,9 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Green Acres Farm - About Us</title>
+  {% include 'partials/seo_head.html' %}
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
   <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}">
   <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/about.css') }}">
@@ -11,13 +9,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
   
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-analytics.js"></script>
+
 
 </head>
 <body>
-  <div id="navbar-placeholder"></div>
+  <div id="navbar-placeholder">{% include 'navbar.html' %}</div>
+
+  {% include 'partials/breadcrumbs.html' %}
 
   <section class="hero">
     <div class="hero-content">
@@ -30,7 +28,7 @@
   <section id="about-section" class="about-section">
     <div class="container">
       <div class="about-image">
-        <img src="https://images.unsplash.com/photo-1500937386664-56d1dfef3854?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Farmer working in the field">
+        <img src="https://images.unsplash.com/photo-1500937386664-56d1dfef3854?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Farmer working in a cultivated green field" loading="lazy" decoding="async">
       </div>
       <div class="about-content">
         <h2>Our Story</h2>
@@ -73,14 +71,14 @@
 
   
 
-  <section class="team-section">
+  <!-- <section class="team-section">
     <div class="container">
       <h2>Meet Our Team</h2>
       <div class="team-grid">
         
         <div class="team-card">
           <div class="team-image">
-            <img src="../static/images/satya.jpg" alt="Satya Prakash">
+            <img src="{{ url_for('static', filename='images/satya.jpg') }}" alt="Satya Prakash Shrivastava, Founder and Backend Developer" loading="lazy" decoding="async">
           </div>
           <h3>Satya Prakash <br> Shrivastava</h3>
           <p class="role">Founder & AIML / Server / Backend Developer</p>
@@ -89,7 +87,7 @@
         
         <div class="team-card">
           <div class="team-image">
-            <img src="../static/images/krishna2.jpg" alt="Krishna Pal">
+            <img src="{{ url_for('static', filename='images/krishna2.jpg') }}" alt="Krishna Pal, Co-Founder and Database Manager" loading="lazy" decoding="async">
           </div>
           <h3>Krishna Pal</h3>
           <p class="role">Co-Founder & Database Manager / Site Debugger</p>
@@ -98,7 +96,7 @@
         
         <div class="team-card">
           <div class="team-image">
-            <img src="../static/images/harshit.jpg" alt="Harshit Sharma">
+            <img src="{{ url_for('static', filename='images/harshit.jpg') }}" alt="Harshit Sharma, Frontend Developer" loading="lazy" decoding="async">
           </div>
           <h3>Harshit Sharma</h3>
           <p class="role">Frontend Developer</p>
@@ -107,7 +105,7 @@
   
         <div class="team-card">
           <div class="team-image">
-            <img src="../static/images/shivika.jpg" alt="Shivika Kulshrestha">
+            <img src="{{ url_for('static', filename='images/shivika.jpg') }}" alt="Shivika Kulshrestha, Information Gatherer and Review Analyst" loading="lazy" decoding="async">
           </div>
           <h3>Shivika Kulshrestha</h3>
           <p class="role">Information Gatherer & Review Analyst</p>
@@ -116,13 +114,15 @@
         
       </div>
     </div>
-  </section>
+  </section> -->
 
 
 
   
 
-  <div id="footer-placeholder"></div>
+  {% include 'partials/related_links.html' %}
+
+  <div id="footer-placeholder">{% include 'footer.html' %}</div>
   
   <script>
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
@@ -157,7 +157,7 @@
 
   
   
-  <script src="{{ url_for('static', filename='js/firebase.js') }}"></script>
+
   <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
   
 </body>

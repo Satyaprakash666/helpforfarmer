@@ -1,0 +1,15 @@
+{% if seo.related_links %}
+<section class="related-resources" aria-label="Related farming tools and pages">
+  <h2>Related Farming Tools &amp; Resources</h2>
+  <ul class="related-links-grid">
+    {% for item in seo.related_links %}
+      <li>
+        <a href="{{ item.path }}" class="related-link-card">
+          <span class="related-link-title">{{ item.label }}</span>
+          <span class="related-link-desc">{{ item.summary }}</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}

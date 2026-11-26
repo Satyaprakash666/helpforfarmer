@@ -54,11 +54,12 @@ body {
     margin-bottom: 20px;
 }
 
-h2 {
+h1, h2 {
     color: #2c3e50;
     margin-bottom: 20px;
     text-align: center;
     font-weight: 500;
+    font-size: 1.5em;
 }
 
 #pincodeForm {
@@ -181,10 +182,13 @@ button:hover {
     margin-top: 20px;
 }
 
+#result h2,
 #result h3 {
     color: #2c3e50;
     margin-bottom: 15px;
     font-weight: 500;
+    text-align: left;
+    font-size: 1.17em;
 }
 
 /* Facility list styles */
@@ -383,15 +387,19 @@ button:hover {
 /* Mobile responsive design */
 @media (max-width: 768px) {
     body {
-        padding: 10px;
+        padding: 0;
     }
     
     .page-layout {
         flex-direction: column-reverse;
+        margin-left: 14px;
+        margin-right: 14px;
     }
     
     .container {
         padding: 20px;
+        margin-left: 14px;
+        margin-right: 14px;
     }
     
     #pincodeForm {

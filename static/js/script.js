@@ -1,13 +1,19 @@
-document.getElementById('predict-button').addEventListener('click', () => {
-  const selectedSymptoms = Array.from(document.querySelectorAll('input[name="symptom"]:checked'))
-    .map(input => input.value);
-  alert(`Selected Symptoms: ${selectedSymptoms.join(', ')}`);
-});
+const predictBtn = document.getElementById('predict-button');
+if (predictBtn) {
+  predictBtn.addEventListener('click', () => {
+    const selectedSymptoms = Array.from(document.querySelectorAll('input[name="symptom"]:checked'))
+      .map(input => input.value);
+    alert(`Selected Symptoms: ${selectedSymptoms.join(', ')}`);
+  });
+}
   
-document.getElementById('search-button').addEventListener('click', () => {
-  const searchTerm = document.getElementById('disease-search').value;
-  alert(`Searching for: ${searchTerm}`);
-});
+const searchBtn = document.getElementById('search-button');
+if (searchBtn) {
+  searchBtn.addEventListener('click', () => {
+    const searchTerm = document.getElementById('disease-search').value;
+    alert(`Searching for: ${searchTerm}`);
+  });
+}
   
 function redirectToPage(url) {
     console.log("redirectToPage called with URL:", url);
@@ -47,9 +53,14 @@ document.addEventListener('DOMContentLoaded', function() {
         card.setAttribute('tabindex', '0');
         card.addEventListener('keydown', function(e) {
             if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                const url = this.getAttribute('onclick').match(/'([^']+)'/)[1];
-                redirectToPage(url);
+                const onclickAttr = this.getAttribute('onclick');
+                if (onclickAttr) {
+                    e.preventDefault();
+                    const match = onclickAttr.match(/'([^']+)'/);
+                    if (match) {
+                        redirectToPage(match[1]);
+                    }
+                }
             }
         });
     });

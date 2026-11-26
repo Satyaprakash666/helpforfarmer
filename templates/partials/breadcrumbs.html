@@ -1,0 +1,17 @@
+{% if seo.breadcrumbs %}
+<div class="site-breadcrumb-shell">
+  <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+    <ol class="breadcrumb-list">
+      {% for item in seo.breadcrumbs %}
+        <li class="breadcrumb-item{% if loop.last %} is-current{% endif %}">
+          {% if not loop.last %}
+            <a href="{{ item.path }}" class="breadcrumb-link">{{ item.name }}</a>
+          {% else %}
+            <span aria-current="page">{{ item.name }}</span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </nav>
+</div>
+{% endif %}

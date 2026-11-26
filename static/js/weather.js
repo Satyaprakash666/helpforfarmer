@@ -1,16 +1,40 @@
-let API_KEY;
+const weatherContainer = document.querySelector('.container[data-api-key]');
+let API_KEY = weatherContainer?.dataset.apiKey?.trim() || undefined;
+let apiKeyPromise = null;
 
+/**
+ * Resolve the OpenWeatherMap API key from server-rendered config or /get-api-key.
+ */
+async function ensureApiKey() {
+    if (API_KEY) {
+        return API_KEY;
+    }
+    if (!apiKeyPromise) {
+        const baseUrl = typeof rootUrl !== 'undefined' ? rootUrl : '';
+        apiKeyPromise = fetch(`${baseUrl}/get-api-key`)
+            .then(async (response) => {
+                if (!response.ok) {
+                    throw new Error(`Failed to fetch API key (${response.status})`);
+                }
+                const data = await response.json();
+                if (!data || !data.apiKey) {
+                    throw new Error('Weather API key is not configured');
+                }
+                API_KEY = data.apiKey;
+                return API_KEY;
+            })
+            .catch((error) => {
+                apiKeyPromise = null;
+                console.error('Error fetching API key:', error);
+                throw error;
+            });
+    }
+    return apiKeyPromise;
+}
 
-setTimeout(() => {
-    // LINK HERE
-    // fetch('/get-api-key')
-    fetch(`${rootUrl}/get-api-key`)
-    .then(response => response.json())
-    .then(data => {
-        API_KEY = data.apiKey;
-    })
-    .catch(error => console.error('Error fetching API key:', error));
-}, 10);
+if (!API_KEY) {
+    ensureApiKey().catch(() => {});
+}
 
 
 const BASE_URL = 'https://api.openweathermap.org/data/2.5';
@@ -60,7 +84,7 @@ locationBtn.addEventListener('click', () => {
             (error) => {
                 console.error('Error getting location:', error);
                 showError();
-                hideLoader();
+                hideLoader(false);
             },
             {
                 enableHighAccuracy: true,
@@ -70,7 +94,7 @@ locationBtn.addEventListener('click', () => {
         );
     } else {
         alert('Geolocation is not supported by your browser');
-        hideLoader();
+        hideLoader(false);
     }
 });
 
@@ -78,17 +102,15 @@ async function getWeatherData(city) {
     showLoader();
     hideError();
 
-    setTimeout(async() => {
-        console.log("Hello after 2 seconds");
-    
-
+    let hasSuccess = false;
     try {
+        const apiKey = await ensureApiKey();
         const formattedCity = encodeURIComponent(city.trim());
-        
+
         const weatherResponse = await fetch(
-            `${BASE_URL}/weather?q=${formattedCity}&appid=${API_KEY}&units=metric`
+            `${BASE_URL}/weather?q=${formattedCity}&appid=${apiKey}&units=metric`
         );
-        
+
         if (!weatherResponse.ok) {
             throw new Error('City not found');
         }
@@ -96,35 +118,36 @@ async function getWeatherData(city) {
         const weatherData = await weatherResponse.json();
 
         const airQualityResponse = await fetch(
-            `https://api.openweathermap.org/data/2.5/air_pollution?lat=${weatherData.coord.lat}&lon=${weatherData.coord.lon}&appid=${API_KEY}`
+            `https://api.openweathermap.org/data/2.5/air_pollution?lat=${weatherData.coord.lat}&lon=${weatherData.coord.lon}&appid=${apiKey}`
         );
         const airQualityData = await airQualityResponse.json();
 
         const forecastResponse = await fetch(
-            `${BASE_URL}/forecast?q=${formattedCity}&appid=${API_KEY}&units=metric`
+            `${BASE_URL}/forecast?q=${formattedCity}&appid=${apiKey}&units=metric`
         );
         const forecastData = await forecastResponse.json();
 
         updateUI(weatherData, forecastData, airQualityData);
         updateBackground(weatherData.weather[0].main);
+        hasSuccess = true;
     } catch (error) {
         console.error('Error fetching weather data:', error);
         showError();
     } finally {
-        hideLoader();
+        hideLoader(hasSuccess);
     }
-
-
-    }, 4000);
 }
 
 async function getWeatherByCoordinates(lat, lon) {
+    let hasSuccess = false;
     try {
+        const apiKey = await ensureApiKey();
+
         // First get the city name using reverse geocoding
         const geocodeResponse = await fetch(
-            `https://api.openweathermap.org/geo/1.0/reverse?lat=${lat}&lon=${lon}&limit=1&appid=${API_KEY}`
+            `https://api.openweathermap.org/geo/1.0/reverse?lat=${lat}&lon=${lon}&limit=1&appid=${apiKey}`
         );
-        
+
         if (!geocodeResponse.ok) {
             throw new Error('Location data not found');
         }
@@ -134,9 +157,9 @@ async function getWeatherByCoordinates(lat, lon) {
 
         // Now get weather data
         const weatherResponse = await fetch(
-            `${BASE_URL}/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`
+            `${BASE_URL}/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`
         );
-        
+
         if (!weatherResponse.ok) {
             throw new Error('Weather data not found');
         }
@@ -146,22 +169,23 @@ async function getWeatherByCoordinates(lat, lon) {
         weatherData.name = cityName;
 
         const airQualityResponse = await fetch(
-            `https://api.openweathermap.org/data/2.5/air_pollution?lat=${lat}&lon=${lon}&appid=${API_KEY}`
+            `https://api.openweathermap.org/data/2.5/air_pollution?lat=${lat}&lon=${lon}&appid=${apiKey}`
         );
         const airQualityData = await airQualityResponse.json();
 
         const forecastResponse = await fetch(
-            `${BASE_URL}/forecast?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`
+            `${BASE_URL}/forecast?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`
         );
         const forecastData = await forecastResponse.json();
 
         updateUI(weatherData, forecastData, airQualityData);
         updateBackground(weatherData.weather[0].main);
+        hasSuccess = true;
     } catch (error) {
         console.error('Error fetching weather data:', error);
         showError();
     } finally {
-        hideLoader();
+        hideLoader(hasSuccess);
     }
 }
 
@@ -180,8 +204,10 @@ function updateUI(weatherData, forecastData, airQualityData) {
         weatherData.weather[0].description.slice(1);
     document.getElementById('humidity').textContent = weatherData.main.humidity;
     document.getElementById('windSpeed').textContent = weatherData.wind.speed;
-    document.getElementById('weatherIcon').src = 
+    const weatherIcon = document.getElementById('weatherIcon');
+    weatherIcon.src =
         `https://openweathermap.org/img/wn/${weatherData.weather[0].icon}@2x.png`;
+    weatherIcon.style.display = 'inline-block';
 
     const userTimezoneOffset = new Date().getTimezoneOffset() * 60;
     const cityTimezoneOffset = weatherData.timezone;
@@ -350,12 +376,14 @@ function showLoader() {
     detailedSection.style.display = 'none'
 }
 
-function hideLoader() {
+function hideLoader(showResults = true) {
     loader.style.display = 'none';
+    if (!showResults) {
+        return;
+    }
     currentWeather.style.display = 'block';
     forecast.style.display = 'block';
     todayForecast.style.display = 'block';
-    detailedSection.style.display = 'block'
 }
 
 function showError() {

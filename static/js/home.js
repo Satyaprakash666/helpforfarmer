@@ -42,9 +42,14 @@ document.addEventListener('DOMContentLoaded', function() {
         card.setAttribute('tabindex', '0');
         card.addEventListener('keydown', function(e) {
             if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                const url = this.getAttribute('onclick').match(/'([^']+)'/)[1];
-                redirectToPage(url);
+                const onclickAttr = this.getAttribute('onclick');
+                if (onclickAttr) {
+                    e.preventDefault();
+                    const match = onclickAttr.match(/'([^']+)'/);
+                    if (match) {
+                        redirectToPage(match[1]);
+                    }
+                }
             }
         });
     });

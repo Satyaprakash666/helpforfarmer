@@ -1,0 +1,26 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ seo.title }}</title>
+<meta name="description" content="{{ seo.description }}">
+<link rel="canonical" href="{{ seo.canonical_url }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/breadcrumbs.css') }}">
+<meta property="og:title" content="{{ seo.og_title | default(seo.title) }}">
+<meta property="og:description" content="{{ seo.og_description | default(seo.description) }}">
+<meta property="og:type" content="{{ seo.og_type | default('website') }}">
+<meta property="og:url" content="{{ seo.canonical_url }}">
+{% if seo.og_image %}
+<meta property="og:image" content="{{ seo.og_image }}">
+{% endif %}
+<meta property="og:site_name" content="{{ seo.site_name | default('HelpForFarmer') }}">
+<meta name="twitter:card" content="{{ seo.twitter_card | default('summary_large_image') }}">
+<meta name="twitter:title" content="{{ seo.twitter_title | default(seo.og_title | default(seo.title)) }}">
+<meta name="twitter:description" content="{{ seo.twitter_description | default(seo.og_description | default(seo.description)) }}">
+{% if seo.twitter_image or seo.og_image %}
+<meta name="twitter:image" content="{{ seo.twitter_image | default(seo.og_image) }}">
+{% endif %}
+{% if seo.structured_data %}
+<script type="application/ld+json">{{ seo.structured_data | tojson }}</script>
+{% endif %}

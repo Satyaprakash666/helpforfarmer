@@ -1,27 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HelpForFarmer - Weather</title>
+  {% include 'partials/seo_head.html' %}
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
   <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}">
   <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/weather.css') }}">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
   
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-analytics.js"></script>
+
 
 </head>
 <body>
     <div class="main-content">
   <!-- Navigation Bar -->
-  <div id="navbar-placeholder"></div>
+  <div id="navbar-placeholder">{% include 'navbar.html' %}</div>
+
+  {% include 'partials/breadcrumbs.html' %}
 
   <!-- Weather Content -->
-  <div class="container">
+  <div class="container" data-api-key="{{ API_KEY or '' }}">
     <header>
         <h1 class="name">Weather Dashboard</h1>
         <div class="search-container">
@@ -53,7 +51,7 @@
                     <p id="currentDate"></p>
                 </div>
                 <div class="weather-details">
-                    <img id="weatherIcon" src="" alt="Weather icon">
+                    <img id="weatherIcon" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Current weather condition icon" style="display: none;">
                     <div class="temperature-container">
                         <div class="temperature">
                             <span id="temperature"></span>
@@ -94,12 +92,13 @@
     </main>
   </div>
 
+  {% include 'partials/related_links.html' %}
+
   </div>
   <!-- Footer -->
-  <div id="footer-placeholder"></div>
+  <div id="footer-placeholder">{% include 'footer.html' %}</div>
 
-  <script src="{{ url_for('static', filename='js/weather.js') }}"></script>  
-  <script src="{{ url_for('static', filename='js/firebase.js') }}"></script>
   <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/weather.js') }}"></script>
 </body>
 </html>

@@ -1,0 +1,652 @@
+import json
+import os
+import unittest
+import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
+from unittest.mock import patch
+from urllib.parse import urlparse
+
+import app as flask_app
+
+
+class HTMLSEOInspector(HTMLParser):
+    """Lightweight HTML parser to inspect meta tags, Open Graph, Twitter, JSON-LD, breadcrumbs, and headings."""
+
+    def __init__(self):
+        super().__init__()
+        self.titles = []
+        self._in_title = False
+        self._current_title = []
+
+        self.descriptions = []
+        self.canonicals = []
+        self.robots = []
+        self.og = {}
+        self.twitter = {}
+        self.links = []
+        self.link_attrs = []
+        self.images = []
+
+        self.headings = []
+        self._current_heading_level = None
+        self._current_heading_text = []
+
+        self.json_ld = []
+        self._in_json_ld = False
+        self._current_json_ld = []
+
+        self.has_breadcrumb_nav = False
+        self._in_breadcrumb_nav = False
+        self.breadcrumb_items = []
+        self._in_breadcrumb_item = False
+        self._current_bc_href = None
+        self._current_bc_aria_current = None
+        self._current_bc_text = []
+
+    def handle_starttag(self, tag, attrs):
+        attr_dict = {k.lower(): v for k, v in attrs}
+        tag_lower = tag.lower()
+
+        if tag_lower == "title":
+            self._in_title = True
+            self._current_title = []
+        elif tag_lower == "meta":
+            name = (attr_dict.get("name") or "").lower()
+            prop = (attr_dict.get("property") or "").lower()
+            content = attr_dict.get("content", "")
+            if name == "description":
+                self.descriptions.append(content)
+            elif name == "robots":
+                self.robots.append(content.lower())
+            elif name.startswith("twitter:"):
+                self.twitter[name] = content
+            if prop.startswith("og:"):
+                self.og[prop] = content
+        elif tag_lower == "link":
+            rel_values = (attr_dict.get("rel") or "").lower().split()
+            if "canonical" in rel_values:
+                self.canonicals.append(attr_dict.get("href", ""))
+        elif tag_lower == "script" and (attr_dict.get("type") or "").lower() == "application/ld+json":
+            self._in_json_ld = True
+            self._current_json_ld = []
+        elif tag_lower == "nav" and "breadcrumb-nav" in (attr_dict.get("class") or "").split():
+            self.has_breadcrumb_nav = True
+            self._in_breadcrumb_nav = True
+        elif self._in_breadcrumb_nav and tag_lower == "li":
+            self._in_breadcrumb_item = True
+            self._current_bc_href = None
+            self._current_bc_aria_current = None
+            self._current_bc_text = []
+        elif self._in_breadcrumb_item and tag_lower == "a":
+            self._current_bc_href = attr_dict.get("href")
+        elif self._in_breadcrumb_item and tag_lower == "span":
+            self._current_bc_aria_current = attr_dict.get("aria-current")
+        elif tag_lower == "a":
+            href = attr_dict.get("href")
+            if href is not None:
+                self.links.append(href)
+                self.link_attrs.append({"href": href, "rel": (attr_dict.get("rel") or "").lower()})
+        elif tag_lower == "img":
+            self.images.append(
+                {
+                    "src": attr_dict.get("src"),
+                    "alt": attr_dict.get("alt"),
+                    "loading": attr_dict.get("loading"),
+                }
+            )
+        elif tag_lower in {"h1", "h2", "h3", "h4", "h5", "h6"}:
+            self._current_heading_level = int(tag_lower[1])
+            self._current_heading_text = []
+
+        if not self._in_breadcrumb_item and tag_lower == "a":
+            pass
+
+    def handle_data(self, data):
+        if self._in_title:
+            self._current_title.append(data)
+        if self._in_json_ld:
+            self._current_json_ld.append(data)
+        if self._in_breadcrumb_item:
+            self._current_bc_text.append(data)
+        if self._current_heading_level is not None:
+            self._current_heading_text.append(data)
+
+    def handle_endtag(self, tag):
+        tag_lower = tag.lower()
+        if tag_lower == "title" and self._in_title:
+            self.titles.append("".join(self._current_title).strip())
+            self._in_title = False
+        elif tag_lower == "script" and self._in_json_ld:
+            raw = "".join(self._current_json_ld).strip()
+            self.json_ld.append(json.loads(raw))
+            self._in_json_ld = False
+        elif self._in_breadcrumb_nav and tag_lower == "nav":
+            self._in_breadcrumb_nav = False
+        elif self._in_breadcrumb_item and tag_lower == "li":
+            text = " ".join("".join(self._current_bc_text).split())
+            self.breadcrumb_items.append(
+                {
+                    "name": text,
+                    "href": self._current_bc_href,
+                    "aria_current": self._current_bc_aria_current,
+                }
+            )
+            self._in_breadcrumb_item = False
+        elif (
+            tag_lower in {"h1", "h2", "h3", "h4", "h5", "h6"}
+            and self._current_heading_level == int(tag_lower[1])
+        ):
+            text = " ".join("".join(self._current_heading_text).split())
+            self.headings.append((self._current_heading_level, text))
+            self._current_heading_level = None
+
+
+class SEOFundamentalsTestCase(unittest.TestCase):
+    PUBLIC_ROUTES = [
+        ("/", "https://helpforfarmer.onrender.com/"),
+        ("/tools", "https://helpforfarmer.onrender.com/tools"),
+        ("/disease", "https://helpforfarmer.onrender.com/disease"),
+        ("/storage", "https://helpforfarmer.onrender.com/storage"),
+        ("/weather", "https://helpforfarmer.onrender.com/weather"),
+        ("/ask-ai", "https://helpforfarmer.onrender.com/ask-ai"),
+        ("/about", "https://helpforfarmer.onrender.com/about"),
+        ("/blog/", "https://helpforfarmer.onrender.com/blog/"),
+        (
+            "/blog/how-to-identify-plant-diseases-from-leaf-pictures/",
+            "https://helpforfarmer.onrender.com/blog/how-to-identify-plant-diseases-from-leaf-pictures/",
+        ),
+        (
+            "/blog/weather-forecast-for-farmers/",
+            "https://helpforfarmer.onrender.com/blog/weather-forecast-for-farmers/",
+        ),
+        (
+            "/blog/ai-farming-assistant/",
+            "https://helpforfarmer.onrender.com/blog/ai-farming-assistant/",
+        ),
+    ]
+
+    BLOG_ARTICLE_ROUTES = [
+        "/blog/how-to-identify-plant-diseases-from-leaf-pictures/",
+        "/blog/weather-forecast-for-farmers/",
+        "/blog/ai-farming-assistant/",
+    ]
+
+    INNER_BREADCRUMBS = {
+        "/tools": [("Home", "/"), ("Agricultural Tools", None)],
+        "/disease": [("Home", "/"), ("Disease Prediction", None)],
+        "/storage": [("Home", "/"), ("Cold Storage Locator", None)],
+        "/weather": [("Home", "/"), ("Weather Forecast", None)],
+        "/ask-ai": [("Home", "/"), ("Ask AI", None)],
+        "/about": [("Home", "/"), ("About", None)],
+        "/blog/": [("Home", "/"), ("Blog", None)],
+        "/blog/how-to-identify-plant-diseases-from-leaf-pictures/": [
+            ("Home", "/"),
+            ("Blog", "/blog/"),
+            ("Identify Plant Diseases from Leaves", None),
+        ],
+        "/blog/weather-forecast-for-farmers/": [
+            ("Home", "/"),
+            ("Blog", "/blog/"),
+            ("Weather Forecast for Farmers", None),
+        ],
+        "/blog/ai-farming-assistant/": [
+            ("Home", "/"),
+            ("Blog", "/blog/"),
+            ("How Ask-AI Helps Farmers", None),
+        ],
+    }
+
+    LEGACY_REDIRECTS = [
+        ("/home", "/"),
+        ("/index", "/"),
+        ("/ask-AI", "/ask-ai"),
+        ("/blog", "/blog/"),
+        (
+            "/blog/how-to-identify-plant-diseases-from-leaf-pictures",
+            "/blog/how-to-identify-plant-diseases-from-leaf-pictures/",
+        ),
+        ("/blog/weather-forecast-for-farmers", "/blog/weather-forecast-for-farmers/"),
+        ("/blog/ai-farming-assistant", "/blog/ai-farming-assistant/"),
+    ]
+
+    def setUp(self):
+        flask_app.app.config["TESTING"] = True
+        self.client = flask_app.app.test_client()
+
+    def _inspect_route(self, route):
+        response = self.client.get(route)
+        self.assertEqual(response.status_code, 200, f"{route} did not return 200")
+        html = response.get_data(as_text=True)
+        parser = HTMLSEOInspector()
+        parser.feed(html)
+        return html, parser
+
+    def test_unique_titles_and_meta_descriptions(self):
+        seen_titles = {}
+        seen_descriptions = {}
+
+        for route, _ in self.PUBLIC_ROUTES:
+            _, parser = self._inspect_route(route)
+            self.assertEqual(len(parser.titles), 1, f"{route} should have exactly 1 <title>")
+            title = parser.titles[0]
+            self.assertTrue(title, f"{route} title must not be empty")
+            self.assertNotIn(title, seen_titles, f"Duplicate title on {route} and {seen_titles.get(title)}")
+            seen_titles[title] = route
+
+            self.assertEqual(
+                len(parser.descriptions),
+                1,
+                f"{route} should have exactly 1 meta description",
+            )
+            description = parser.descriptions[0].strip()
+            self.assertTrue(description, f"{route} meta description must not be empty")
+            self.assertNotIn(
+                description,
+                seen_descriptions,
+                f"Duplicate description on {route} and {seen_descriptions.get(description)}",
+            )
+            seen_descriptions[description] = route
+
+    def test_canonical_urls_and_no_noindex(self):
+        seen_canonicals = {}
+
+        for route, expected_canonical in self.PUBLIC_ROUTES:
+            _, parser = self._inspect_route(route)
+            self.assertEqual(len(parser.canonicals), 1, f"{route} should have exactly 1 canonical link")
+            canonical = parser.canonicals[0]
+            self.assertEqual(canonical, expected_canonical)
+            self.assertTrue(canonical.startswith("https://helpforfarmer.onrender.com"))
+            self.assertNotIn(
+                canonical,
+                seen_canonicals,
+                f"Duplicate canonical {canonical} on {route} and {seen_canonicals.get(canonical)}",
+            )
+            seen_canonicals[canonical] = route
+
+            for robots_content in parser.robots:
+                self.assertNotIn("noindex", robots_content, f"{route} must not be noindex")
+
+    def test_open_graph_and_twitter_cards(self):
+        required_og = {"og:title", "og:description", "og:type", "og:url", "og:image", "og:site_name"}
+        required_twitter = {"twitter:card", "twitter:title", "twitter:description", "twitter:image"}
+
+        for route, expected_canonical in self.PUBLIC_ROUTES:
+            _, parser = self._inspect_route(route)
+            self.assertTrue(required_og.issubset(parser.og.keys()), f"Missing OG tags on {route}: {parser.og}")
+            self.assertTrue(
+                required_twitter.issubset(parser.twitter.keys()),
+                f"Missing Twitter tags on {route}: {parser.twitter}",
+            )
+            self.assertNotIn("twitter:site", parser.twitter, "Do not invent twitter:site")
+
+            self.assertEqual(parser.og["og:title"], parser.titles[0])
+            self.assertEqual(parser.og["og:description"], parser.descriptions[0])
+            expected_og_type = "article" if route in self.BLOG_ARTICLE_ROUTES else "website"
+            self.assertEqual(parser.og["og:type"], expected_og_type)
+            self.assertEqual(parser.og["og:url"], expected_canonical)
+            self.assertEqual(parser.og["og:site_name"], "HelpForFarmer")
+
+            self.assertEqual(parser.twitter["twitter:card"], "summary_large_image")
+            self.assertEqual(parser.twitter["twitter:title"], parser.og["og:title"])
+            self.assertEqual(parser.twitter["twitter:description"], parser.og["og:description"])
+            self.assertEqual(parser.twitter["twitter:image"], parser.og["og:image"])
+
+            image_url = parser.og["og:image"]
+            self.assertTrue(image_url.startswith("https://helpforfarmer.onrender.com/static/images/"))
+            image_path = urlparse(image_url).path
+            img_res = self.client.get(image_path)
+            self.assertEqual(img_res.status_code, 200, f"Social image {image_path} must be accessible")
+            img_res.close()
+
+    def test_breadcrumbs_and_json_ld(self):
+        _, home_parser = self._inspect_route("/")
+        self.assertFalse(home_parser.has_breadcrumb_nav, "Homepage must not display breadcrumbs")
+        self.assertEqual(len(home_parser.json_ld), 1, "Homepage should have 1 unified JSON-LD @graph block")
+        home_graph = home_parser.json_ld[0]["@graph"]
+        home_types = [node["@type"] for node in home_graph]
+        self.assertEqual(home_types, ["Organization", "WebSite"])
+        self.assertNotIn("BreadcrumbList", home_types)
+        self.assertNotIn("BlogPosting", home_types)
+        self.assertNotIn("Article", home_types)
+
+        for route, expected_items in self.INNER_BREADCRUMBS.items():
+            _, parser = self._inspect_route(route)
+            self.assertTrue(parser.has_breadcrumb_nav, f"{route} must display breadcrumbs")
+            self.assertEqual(len(parser.breadcrumb_items), len(expected_items))
+
+            for idx, (item, (exp_name, exp_href)) in enumerate(zip(parser.breadcrumb_items, expected_items)):
+                self.assertEqual(item["name"], exp_name)
+                self.assertEqual(item["href"], exp_href)
+                if idx == len(expected_items) - 1:
+                    self.assertEqual(item["aria_current"], "page")
+                else:
+                    self.assertIsNone(item["aria_current"])
+                    link_res = self.client.get(item["href"])
+                    self.assertEqual(link_res.status_code, 200)
+
+            self.assertEqual(len(parser.json_ld), 1, f"{route} should have exactly 1 JSON-LD block")
+            doc = parser.json_ld[0]
+            self.assertEqual(doc["@context"], "https://schema.org")
+            graph = doc["@graph"]
+            types = [node["@type"] for node in graph]
+            if route in self.BLOG_ARTICLE_ROUTES:
+                self.assertEqual(types, ["Organization", "WebSite", "BreadcrumbList", "BlogPosting"])
+                bp = next(node for node in graph if node["@type"] == "BlogPosting")
+                self.assertTrue(bp["headline"])
+                self.assertTrue(bp["datePublished"])
+                self.assertTrue(bp["author"]["name"])
+                self.assertEqual(bp["url"], f"https://helpforfarmer.onrender.com{route}")
+                self.assertEqual(bp["mainEntityOfPage"]["@id"], bp["url"])
+                self.assertEqual(bp["publisher"], {"@id": "https://helpforfarmer.onrender.com/#organization"})
+            else:
+                self.assertEqual(types, ["Organization", "WebSite", "BreadcrumbList"])
+                self.assertNotIn("BlogPosting", types)
+                self.assertNotIn("Article", types)
+
+            schema = next(node for node in graph if node["@type"] == "BreadcrumbList")
+            elements = schema["itemListElement"]
+            self.assertEqual(len(elements), len(expected_items))
+            for idx, (exp_name, exp_href) in enumerate(expected_items, start=1):
+                item_url = f"https://helpforfarmer.onrender.com{exp_href if exp_href else route}"
+                self.assertEqual(
+                    elements[idx - 1],
+                    {
+                        "@type": "ListItem",
+                        "position": idx,
+                        "name": exp_name,
+                        "item": item_url,
+                    },
+                )
+
+    def test_organization_and_website_schemas(self):
+        for route, _ in self.PUBLIC_ROUTES:
+            _, parser = self._inspect_route(route)
+            self.assertEqual(len(parser.json_ld), 1)
+            doc = parser.json_ld[0]
+            self.assertEqual(doc["@context"], "https://schema.org")
+            graph = doc["@graph"]
+
+            orgs = [n for n in graph if n.get("@type") == "Organization"]
+            sites = [n for n in graph if n.get("@type") == "WebSite"]
+            self.assertEqual(len(orgs), 1, f"{route} must have exactly 1 Organization entity")
+            self.assertEqual(len(sites), 1, f"{route} must have exactly 1 WebSite entity")
+
+            org = orgs[0]
+            self.assertEqual(org["@id"], "https://helpforfarmer.onrender.com/#organization")
+            self.assertEqual(org["name"], "HelpForFarmer")
+            self.assertEqual(org["url"], "https://helpforfarmer.onrender.com/")
+            self.assertTrue(org["description"])
+            self.assertEqual(
+                org["logo"]["url"],
+                "https://helpforfarmer.onrender.com/static/images/favicon.png",
+            )
+            logo_res = self.client.get(urlparse(org["logo"]["url"]).path)
+            self.assertEqual(logo_res.status_code, 200)
+            logo_res.close()
+            for unverified in ("sameAs", "address", "telephone", "email", "contactPoint", "legalName"):
+                self.assertNotIn(unverified, org)
+
+            site = sites[0]
+            self.assertEqual(site["@id"], "https://helpforfarmer.onrender.com/#website")
+            self.assertEqual(site["name"], "HelpForFarmer")
+            self.assertEqual(site["url"], "https://helpforfarmer.onrender.com/")
+            self.assertEqual(site["publisher"], {"@id": org["@id"]})
+            self.assertNotIn("potentialAction", site)
+
+    def test_blog_posting_schema_helper_and_escaping(self):
+        with flask_app.app.test_request_context("/tools"):
+            minimal_ctx = flask_app.build_seo_context(
+                "tools",
+                article={"headline": 'Crop Guide: "Soil" & <Water>'},
+            )
+            minimal_graph = minimal_ctx["structured_data"]["@graph"]
+            articles = [n for n in minimal_graph if n.get("@type") == "BlogPosting"]
+            self.assertEqual(len(articles), 1)
+            art = articles[0]
+            self.assertEqual(art["headline"], 'Crop Guide: "Soil" & <Water>')
+            self.assertEqual(art["publisher"], {"@id": "https://helpforfarmer.onrender.com/#organization"})
+            self.assertEqual(art["mainEntityOfPage"]["@id"], minimal_ctx["canonical_url"])
+            for omitted in ("author", "datePublished", "dateModified", "image", "articleBody"):
+                self.assertNotIn(omitted, art)
+
+            full_ctx = flask_app.build_seo_context(
+                "tools",
+                article={
+                    "headline": "Seasonal Care",
+                    "image": "images/drone.jpg",
+                    "datePublished": "2026-01-15",
+                    "dateModified": "2026-02-01",
+                    "author": "Satya Prakash Shrivastava",
+                    "articleBody": "Sample verified article text.",
+                },
+            )
+            full_art = next(
+                n for n in full_ctx["structured_data"]["@graph"] if n.get("@type") == "BlogPosting"
+            )
+            self.assertEqual(full_art["datePublished"], "2026-01-15")
+            self.assertEqual(full_art["dateModified"], "2026-02-01")
+            self.assertEqual(full_art["author"], {"@type": "Person", "name": "Satya Prakash Shrivastava"})
+            self.assertEqual(
+                full_art["image"],
+                "https://helpforfarmer.onrender.com/static/images/drone.jpg",
+            )
+            rendered = flask_app.render_template("partials/seo_head.html", seo=minimal_ctx)
+            parser = HTMLSEOInspector()
+            parser.feed(rendered)
+            self.assertEqual(len(parser.json_ld), 1)
+
+    def test_legacy_urls_return_301_without_chains(self):
+        for old_path, expected_path in self.LEGACY_REDIRECTS:
+            res = self.client.get(old_path, follow_redirects=False)
+            self.assertEqual(res.status_code, 301, f"{old_path} should return HTTP 301")
+            location_path = urlparse(res.headers["Location"]).path
+            self.assertEqual(location_path, expected_path)
+
+            final_res = self.client.get(location_path, follow_redirects=False)
+            self.assertEqual(final_res.status_code, 200, f"Redirect target {location_path} should return 200")
+
+            res_with_query = self.client.get(f"{old_path}?utm_source=test", follow_redirects=False)
+            self.assertEqual(res_with_query.status_code, 301)
+            parsed = urlparse(res_with_query.headers["Location"])
+            self.assertEqual(parsed.path, expected_path)
+            self.assertEqual(parsed.query, "utm_source=test")
+
+    def test_trailing_slash_consistency(self):
+        for route, _ in self.PUBLIC_ROUTES:
+            if route == "/" or route.startswith("/blog"):
+                continue
+            res = self.client.get(f"{route}/", follow_redirects=False)
+            self.assertEqual(res.status_code, 404, f"{route}/ should not create duplicate 200 content")
+
+    def test_canonical_strips_query_parameters(self):
+        for route, expected_canonical in self.PUBLIC_ROUTES:
+            _, parser = self._inspect_route(f"{route}?utm_source=test&ref=123")
+            self.assertEqual(parser.canonicals, [expected_canonical])
+            self.assertEqual(parser.og["og:url"], expected_canonical)
+
+    def test_heading_hierarchy_on_every_public_page(self):
+        for route, _ in self.PUBLIC_ROUTES:
+            _, parser = self._inspect_route(route)
+            h1s = [text for level, text in parser.headings if level == 1]
+            self.assertEqual(len(h1s), 1, f"{route} must have exactly 1 H1, found {h1s}")
+            self.assertTrue(h1s[0], f"{route} H1 must not be empty")
+
+            prev_level = 0
+            for level, _ in parser.headings:
+                if prev_level == 0:
+                    self.assertEqual(level, 1, f"{route} first heading must be H1, got H{level}")
+                else:
+                    self.assertLessEqual(
+                        level,
+                        prev_level + 1,
+                        f"{route} skips heading level from H{prev_level} to H{level}",
+                    )
+                prev_level = level
+
+    def test_internal_links_use_canonical_urls(self):
+        expected_canonical_paths = {route for route, _ in self.PUBLIC_ROUTES if not route.startswith("/blog/")}
+        expected_canonical_paths.add("/blog/")
+        legacy_or_broken_paths = {"/home", "/index", "/ask-AI", "/blog"}
+
+        _, nav_parser = self._inspect_route("/navbar")
+        self.assertEqual(set(nav_parser.links), expected_canonical_paths)
+
+        _, footer_parser = self._inspect_route("/footer")
+        self.assertEqual(set(footer_parser.links), expected_canonical_paths)
+
+        for route, _ in self.PUBLIC_ROUTES:
+            html, parser = self._inspect_route(route)
+            internal_links = {
+                href for href in parser.links if href.startswith("/") and not href.startswith("//")
+            }
+            self.assertTrue(
+                expected_canonical_paths.issubset(internal_links),
+                f"{route} should expose all top-level canonical pages via ordinary HTML links; got {internal_links}",
+            )
+            self.assertTrue(
+                internal_links.isdisjoint(legacy_or_broken_paths),
+                f"{route} contains legacy/redirect internal links: {internal_links & legacy_or_broken_paths}",
+            )
+            for link in internal_links:
+                res = self.client.get(link, follow_redirects=False)
+                self.assertEqual(res.status_code, 200, f"Internal link {link} on {route} returned {res.status_code}")
+
+            self.assertIn("css/breadcrumbs.css", html)
+            if route != "/":
+                self.assertIn('class="site-breadcrumb-shell"', html)
+                self.assertIn('class="related-resources"', html)
+            else:
+                self.assertNotIn('class="site-breadcrumb-shell"', html)
+                self.assertNotIn("onclick=\"window.location.href", html)
+
+    def test_blog_listing_articles_ask_ai_and_outbound_links(self):
+        _, blog_parser = self._inspect_route("/blog/")
+        self.assertIn("/ask-ai", blog_parser.links)
+        for article_route in self.BLOG_ARTICLE_ROUTES:
+            self.assertIn(article_route, blog_parser.links)
+
+        expected_feature_links = {
+            "/blog/how-to-identify-plant-diseases-from-leaf-pictures/": "/disease",
+            "/blog/weather-forecast-for-farmers/": "/weather",
+            "/blog/ai-farming-assistant/": "/ask-ai",
+        }
+        for article_route, feature_link in expected_feature_links.items():
+            html, parser = self._inspect_route(article_route)
+            self.assertIn("/ask-ai", parser.links)
+            self.assertIn(feature_link, parser.links)
+            if article_route == "/blog/ai-farming-assistant/":
+                self.assertIn("Ask Your Farming Question", html)
+
+        _, art1_parser = self._inspect_route("/blog/how-to-identify-plant-diseases-from-leaf-pictures/")
+        outbound = {a["href"]: a["rel"] for a in art1_parser.link_attrs if a["href"].startswith("https://")}
+        self.assertIn("https://seonalabs.com", outbound)
+        self.assertIn("https://www.fao.org/plant-production-protection/en/", outbound)
+        for url in ("https://seonalabs.com", "https://www.fao.org/plant-production-protection/en/"):
+            rel_tokens = set(outbound[url].split())
+            self.assertTrue(rel_tokens.isdisjoint({"nofollow", "sponsored", "ugc"}))
+
+        _, art2_parser = self._inspect_route("/blog/weather-forecast-for-farmers/")
+        outbound2 = {a["href"]: a["rel"] for a in art2_parser.link_attrs if a["href"].startswith("https://")}
+        self.assertIn("https://wmo.int/", outbound2)
+        self.assertTrue(set(outbound2["https://wmo.int/"].split()).isdisjoint({"nofollow", "sponsored", "ugc"}))
+
+    def test_sitemap_xml_valid_and_matches_canonicals(self):
+        res = self.client.get("/sitemap.xml")
+        self.assertEqual(res.status_code, 200)
+        self.assertIn("application/xml", res.content_type)
+
+        root = ET.fromstring(res.data)
+        self.assertEqual(root.tag, "{http://www.sitemaps.org/schemas/sitemap/0.9}urlset")
+
+        ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+        locs = [el.text for el in root.findall("sm:url/sm:loc", ns)]
+        expected_locs = [canonical for _, canonical in self.PUBLIC_ROUTES]
+
+        self.assertEqual(len(locs), len(expected_locs))
+        self.assertEqual(set(locs), set(expected_locs))
+        lastmods = root.findall("sm:url/sm:lastmod", ns)
+        self.assertEqual(len(lastmods), len(self.BLOG_ARTICLE_ROUTES))
+
+        for loc in locs:
+            self.assertTrue(loc.startswith("https://helpforfarmer.onrender.com"))
+            path = urlparse(loc).path or "/"
+            _, parser = self._inspect_route(path)
+            self.assertEqual(parser.canonicals, [loc])
+
+        for excluded in ["/home", "/index", "/ask-AI", "/navbar", "/footer", "/predict", "/get-tools"]:
+            self.assertNotIn(f"https://helpforfarmer.onrender.com{excluded}", locs)
+
+    def test_robots_txt_valid_and_allows_public_and_rendering_assets(self):
+        res = self.client.get("/robots.txt")
+        self.assertEqual(res.status_code, 200)
+        self.assertIn("text/plain", res.content_type)
+
+        body = res.get_data(as_text=True)
+        lines = [line.strip() for line in body.splitlines() if line.strip()]
+
+        self.assertIn("User-agent: *", lines)
+        self.assertIn("Allow: /", lines)
+        self.assertNotIn("Disallow: /", lines)
+        self.assertIn("Sitemap: https://helpforfarmer.onrender.com/sitemap.xml", lines)
+
+        for must_not_block in ["/static", "/navbar", "/footer", "/get-tools", "/get-api-key"]:
+            self.assertNotIn(f"Disallow: {must_not_block}", lines)
+
+    def test_seo_context_image_fallback_and_overrides(self):
+        with flask_app.app.test_request_context("/tools"):
+            ctx = flask_app.build_seo_context(
+                "tools",
+                og_type="article",
+                image="images/does-not-exist.jpg",
+                og_title="Custom Social Title",
+            )
+            self.assertEqual(ctx["og_type"], "article")
+            self.assertEqual(ctx["og_title"], "Custom Social Title")
+            self.assertEqual(
+                ctx["og_image"],
+                "https://helpforfarmer.onrender.com/static/images/og-default.jpg",
+            )
+            self.assertEqual(ctx["twitter_image"], ctx["og_image"])
+
+    def test_fragment_routes_still_work(self):
+        for route in ["/navbar", "/footer"]:
+            res = self.client.get(route)
+            self.assertEqual(res.status_code, 200)
+
+    def test_nonexistent_routes_return_404(self):
+        for missing_route in ["/nonexistent-page", "/blog/sample-post", "/blog/sample-post/", "/login"]:
+            res = self.client.get(missing_route)
+            self.assertEqual(res.status_code, 404, f"{missing_route} should return 404")
+
+    def test_images_have_alt_text_and_valid_sources(self):
+        for route, _ in self.PUBLIC_ROUTES:
+            _, parser = self._inspect_route(route)
+            for img in parser.images:
+                self.assertIsNotNone(img["alt"], f"Missing alt attribute on {route}: {img}")
+                self.assertTrue(img["alt"].strip(), f"Empty alt text on {route}: {img}")
+                self.assertTrue(img["src"], f"Empty image src on {route}: {img}")
+                if img["src"].startswith("/static/"):
+                    img_res = self.client.get(img["src"])
+                    self.assertEqual(img_res.status_code, 200, f"Image {img['src']} on {route} returned {img_res.status_code}")
+                    img_res.close()
+
+    def test_api_endpoints_basic_behavior(self):
+        res_key = self.client.get("/get-api-key")
+        self.assertEqual(res_key.status_code, 200)
+        self.assertIn("apiKey", res_key.get_json())
+
+        res_predict = self.client.post("/predict")
+        self.assertEqual(res_predict.status_code, 200)
+        self.assertEqual(res_predict.get_json(), {"error": "No image uploaded"})
+
+        res_crop = self.client.post("/get_crop_info", json={})
+        self.assertEqual(res_crop.status_code, 400)
+        self.assertEqual(res_crop.get_json(), {"error": "No crop name provided"})
+
+    def test_site_url_normalization(self):
+        with patch.dict(os.environ, {"SITE_URL": "http://helpforfarmer.onrender.com/"}):
+            self.assertEqual(flask_app.get_site_url(), "https://helpforfarmer.onrender.com")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
