@@ -6,7 +6,7 @@
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/storage.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
+
 
 
 </head>
@@ -48,6 +48,81 @@
             </div>
         </div>
     </div>
+
+    <section class="tool-guide-section" aria-label="Cold Storage Locator Guide and FAQs">
+        <div class="tool-guide-intro">
+            <h2>Locate Post-Harvest Cold Storage by PIN Code</h2>
+            <p>
+                Post-harvest heat and humidity can quickly reduce shelf life, weight, and market grade in harvested
+                vegetables, fruits, potatoes, and seed stock. The HelpForFarmer Cold Storage Locator lets you enter a
+                local postal PIN code and set a custom radius between 1 km and 100 km to view nearby cold storage
+                facilities on an interactive map alongside ratings and street addresses.
+            </p>
+            <p>
+                Matching facilities appear as numbered pins on the map and in a rating-sorted results panel, making it
+                easy to compare nearby options and open turn-by-turn directions before loading farm transport.
+            </p>
+        </div>
+
+        <div class="tool-guide-grid">
+            <div class="tool-guide-card">
+                <h3>Tips for Searching &amp; Comparing Facilities</h3>
+                <ul class="tool-guide-list">
+                    <li><strong>Start narrow, then expand:</strong> Begin with a 10–20 km radius around your farm or mandi PIN code, and increase up to 100 km if facilities are sparse in your district.</li>
+                    <li><strong>Compare map pins and ratings:</strong> Results are ordered from highest user rating downward, with numbered map markers matching each facility card.</li>
+                    <li><strong>Check route access early:</strong> Use the Map View and Directions icons on each card to verify road distance and heavy-vehicle access before harvest day.</li>
+                    <li><strong>Refine broad areas:</strong> If a notice indicates more results are available, try searching a specific nearby town PIN code or reducing the radius.</li>
+                </ul>
+            </div>
+
+            <div class="tool-guide-card">
+                <h3>Pre-Booking Checklist Before Moving Harvest</h3>
+                <ul class="tool-guide-list">
+                    <li><strong>Confirm commodity compatibility:</strong> Different crops require distinct chamber temperatures and relative humidity—for example, potatoes need different settings than apples or leafy greens.</li>
+                    <li><strong>Ask about capacity and pre-cooling:</strong> Call ahead during peak harvest weeks to confirm crate availability, minimum lot size, and pre-cooling support.</li>
+                    <li><strong>Sort and grade before storage:</strong> Remove bruised, cut, or diseased produce prior to loading so rot does not spread inside stored lots.</li>
+                    <li><strong>Plan dry transport windows:</strong> Check local rain and temperature forecasts around harvest so produce moves cleanly from field to cold chain.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="tool-guide-faq">
+            <div class="tool-guide-faq-header">
+                <h2>Cold Storage Locator FAQs</h2>
+                <p>Helpful details on PIN-code search range, map results, and post-harvest planning.</p>
+            </div>
+            <div class="tool-guide-faq-list">
+                <article class="tool-guide-faq-item">
+                    <h3>What search radius range can I enter?</h3>
+                    <p>
+                        You can search anywhere from 1 km to 100 km around the entered PIN code. Smaller radii highlight
+                        closest options, while larger radii cover district and regional storage hubs.
+                    </p>
+                </article>
+                <article class="tool-guide-faq-item">
+                    <h3>How are facilities sorted in the results list?</h3>
+                    <p>
+                        Returned cold storage facilities are sorted by rating from highest to lowest, showing star
+                        scores (where available), street addresses, and numbered pins linked to the map.
+                    </p>
+                </article>
+                <article class="tool-guide-faq-item">
+                    <h3>Why does it say more results are available?</h3>
+                    <p>
+                        Map searches return an initial set of nearby places. When an area has many storage warehouses,
+                        narrowing your radius or entering a closer local PIN code helps surface more targeted listings.
+                    </p>
+                </article>
+                <article class="tool-guide-faq-item">
+                    <h3>How do I get directions to a listed cold storage?</h3>
+                    <p>
+                        Each facility entry includes a Map icon to inspect the exact pin location and a Directions icon
+                        that opens Google Maps navigation directly to that facility.
+                    </p>
+                </article>
+            </div>
+        </div>
+    </section>
 
     {% include 'partials/related_links.html' %}
 

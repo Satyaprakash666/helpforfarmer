@@ -417,7 +417,7 @@ class SEOFundamentalsTestCase(unittest.TestCase):
                 "tools",
                 article={
                     "headline": "Seasonal Care",
-                    "image": "images/drone.jpg",
+                    "image": "images/drone-700.jpg",
                     "datePublished": "2026-01-15",
                     "dateModified": "2026-02-01",
                     "author": "Satya Prakash Shrivastava",
@@ -432,7 +432,7 @@ class SEOFundamentalsTestCase(unittest.TestCase):
             self.assertEqual(full_art["author"], {"@type": "Person", "name": "Satya Prakash Shrivastava"})
             self.assertEqual(
                 full_art["image"],
-                "https://helpforfarmer.onrender.com/static/images/drone.jpg",
+                "https://helpforfarmer.onrender.com/static/images/drone-700.jpg",
             )
             rendered = flask_app.render_template("partials/seo_head.html", seo=minimal_ctx)
             parser = HTMLSEOInspector()
@@ -496,7 +496,11 @@ class SEOFundamentalsTestCase(unittest.TestCase):
         self.assertEqual(set(nav_parser.links), expected_canonical_paths)
 
         _, footer_parser = self._inspect_route("/footer")
-        self.assertEqual(set(footer_parser.links), expected_canonical_paths)
+        footer_internal_links = {
+            href for href in footer_parser.links if href.startswith("/") and not href.startswith("//")
+        }
+        self.assertEqual(footer_internal_links, expected_canonical_paths)
+        self.assertIn("mailto:helpforfarmer04@gmail.com", footer_parser.links)
 
         for route, _ in self.PUBLIC_ROUTES:
             html, parser = self._inspect_route(route)

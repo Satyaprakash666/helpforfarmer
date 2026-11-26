@@ -23,7 +23,11 @@ body {
 }
 
 .page {
-  padding-top: 70px; /* Adjust this value based on your navbar height */
+  width: 100%;
+  max-width: 1200px;
+  margin: 16px auto 0;
+  padding: 0 20px;
+  box-sizing: border-box;
 }
 
 .hero-section {
@@ -32,8 +36,9 @@ body {
   padding: 20px;
   background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary-dark) 100%);
   color: var(--white);
-  border-radius: var(--border-radius);
+  border-radius: 12px;
   box-shadow: var(--shadow);
+  box-sizing: border-box;
 }
 
 .hero-section h1 {
@@ -297,8 +302,8 @@ h2:after {
 
 @media (max-width: 768px) {
     .page {
-        width: 90%;
-        margin: 80px auto 20px;
+        margin: 14px auto 0;
+        padding: 0 14px;
     }
     
     .prediction-container {

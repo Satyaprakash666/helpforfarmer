@@ -117,6 +117,24 @@ h1, h2, h3, h4 {
   margin-bottom: 20px;
 }
 
+.about-content h3 {
+  font-size: 1.5rem;
+  margin: 28px 0 12px;
+  color: var(--secondary-color);
+}
+
+.about-content a {
+  color: #1b5e20;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.about-content a:hover,
+.about-content a:focus {
+  color: #0d47a1;
+}
+
 .values {
   margin: 40px 0;
 }

@@ -11,46 +11,181 @@
   
   <section class="page-home">
     <h1>Welcome to HelpForFarmer</h1>
-    <p>Your one-stop solution for farming assistance.</p>
+    <p>HelpForFarmer brings practical digital agriculture tools, AI crop disease detection, local weather forecasts, and cold storage discovery together in one place for farmers.</p>
   </section>
 
   <section class="card-container">
     <a href="/tools" class="card">
-        <img src="{{ url_for('static', filename='images/drone.jpg') }}" alt="Agricultural drone spraying crops for modern farming tools" width="1184" height="800" decoding="async">
+        <picture>
+          <source type="image/avif" srcset="{{ url_for('static', filename='images/drone-400.avif') }} 400w, {{ url_for('static', filename='images/drone-700.avif') }} 700w, {{ url_for('static', filename='images/drone-1184.avif') }} 1184w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 820px) calc(50vw - 30px), (max-width: 1100px) calc(33.33vw - 27px), 250px">
+          <source type="image/webp" srcset="{{ url_for('static', filename='images/drone-400.webp') }} 400w, {{ url_for('static', filename='images/drone-700.webp') }} 700w, {{ url_for('static', filename='images/drone-1184.webp') }} 1184w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 820px) calc(50vw - 30px), (max-width: 1100px) calc(33.33vw - 27px), 250px">
+          <img src="{{ url_for('static', filename='images/drone-700.jpg') }}" srcset="{{ url_for('static', filename='images/drone-400.jpg') }} 400w, {{ url_for('static', filename='images/drone-700.jpg') }} 700w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 820px) calc(50vw - 30px), (max-width: 1100px) calc(33.33vw - 27px), 250px" alt="Agricultural drone spraying crops for modern farming tools" width="700" height="472" decoding="async">
+        </picture>
         <h2>New Farming Tools</h2>
         <p>Explore modern agricultural tools to improve efficiency.</p>
     </a>
 
     <a href="/disease" class="card">
-        <img src="{{ url_for('static', filename='images/Keep_Garden-Header.jpg') }}" alt="Tomato plant showing leaf and fruit disease symptoms for AI detection" width="1200" height="628" decoding="async">
+        <picture>
+          <source type="image/avif" srcset="{{ url_for('static', filename='images/Keep_Garden-Header-400.avif') }} 400w, {{ url_for('static', filename='images/Keep_Garden-Header-700.avif') }} 700w, {{ url_for('static', filename='images/Keep_Garden-Header-1200.avif') }} 1200w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 820px) calc(50vw - 30px), (max-width: 1100px) calc(33.33vw - 27px), 250px">
+          <source type="image/webp" srcset="{{ url_for('static', filename='images/Keep_Garden-Header-400.webp') }} 400w, {{ url_for('static', filename='images/Keep_Garden-Header-700.webp') }} 700w, {{ url_for('static', filename='images/Keep_Garden-Header-1200.webp') }} 1200w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 820px) calc(50vw - 30px), (max-width: 1100px) calc(33.33vw - 27px), 250px">
+          <img src="{{ url_for('static', filename='images/Keep_Garden-Header-700.jpg') }}" srcset="{{ url_for('static', filename='images/Keep_Garden-Header-400.jpg') }} 400w, {{ url_for('static', filename='images/Keep_Garden-Header-700.jpg') }} 700w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 820px) calc(50vw - 30px), (max-width: 1100px) calc(33.33vw - 27px), 250px" alt="Tomato plant showing leaf and fruit disease symptoms for AI detection" width="700" height="366" decoding="async">
+        </picture>
         <h2>AI Disease Detection</h2>
         <p>Detect plant diseases early using AI-based solutions.</p>
     </a>
 
     <a href="/storage" class="card">
-        <img src="{{ url_for('static', filename='images/NE-Cold-Storage-Rendering.jpg') }}" alt="Cold storage warehouse facility for preserving agricultural produce" width="1170" height="653" decoding="async">
+        <picture>
+          <source type="image/avif" srcset="{{ url_for('static', filename='images/NE-Cold-Storage-Rendering-400.avif') }} 400w, {{ url_for('static', filename='images/NE-Cold-Storage-Rendering-700.avif') }} 700w, {{ url_for('static', filename='images/NE-Cold-Storage-Rendering-1170.avif') }} 1170w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 820px) calc(50vw - 30px), (max-width: 1100px) calc(33.33vw - 27px), 250px">
+          <source type="image/webp" srcset="{{ url_for('static', filename='images/NE-Cold-Storage-Rendering-400.webp') }} 400w, {{ url_for('static', filename='images/NE-Cold-Storage-Rendering-700.webp') }} 700w, {{ url_for('static', filename='images/NE-Cold-Storage-Rendering-1170.webp') }} 1170w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 820px) calc(50vw - 30px), (max-width: 1100px) calc(33.33vw - 27px), 250px">
+          <img src="{{ url_for('static', filename='images/NE-Cold-Storage-Rendering-700.jpg') }}" srcset="{{ url_for('static', filename='images/NE-Cold-Storage-Rendering-400.jpg') }} 400w, {{ url_for('static', filename='images/NE-Cold-Storage-Rendering-700.jpg') }} 700w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 820px) calc(50vw - 30px), (max-width: 1100px) calc(33.33vw - 27px), 250px" alt="Cold storage warehouse facility for preserving agricultural produce" width="700" height="390" decoding="async">
+        </picture>
         <h2>Cold Storage Locator</h2>
         <p>Find the nearest cold storage facilities for your produce.</p>
     </a>
 
     <a href="/weather" class="card">
-        <img src="{{ url_for('static', filename='images/cloud-weather-with-sun-and-rain-vector-17952012.jpg') }}" alt="Weather forecast illustration showing sun, clouds, and rain" width="1000" height="973" loading="lazy" decoding="async">
+        <picture>
+          <source type="image/avif" srcset="{{ url_for('static', filename='images/cloud-weather-with-sun-and-rain-vector-17952012-400.avif') }} 400w, {{ url_for('static', filename='images/cloud-weather-with-sun-and-rain-vector-17952012-700.avif') }} 700w, {{ url_for('static', filename='images/cloud-weather-with-sun-and-rain-vector-17952012-1000.avif') }} 1000w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 820px) calc(50vw - 30px), (max-width: 1100px) calc(33.33vw - 27px), 250px">
+          <source type="image/webp" srcset="{{ url_for('static', filename='images/cloud-weather-with-sun-and-rain-vector-17952012-400.webp') }} 400w, {{ url_for('static', filename='images/cloud-weather-with-sun-and-rain-vector-17952012-700.webp') }} 700w, {{ url_for('static', filename='images/cloud-weather-with-sun-and-rain-vector-17952012-1000.webp') }} 1000w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 820px) calc(50vw - 30px), (max-width: 1100px) calc(33.33vw - 27px), 250px">
+          <img src="{{ url_for('static', filename='images/cloud-weather-with-sun-and-rain-vector-17952012-700.jpg') }}" srcset="{{ url_for('static', filename='images/cloud-weather-with-sun-and-rain-vector-17952012-400.jpg') }} 400w, {{ url_for('static', filename='images/cloud-weather-with-sun-and-rain-vector-17952012-700.jpg') }} 700w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 820px) calc(50vw - 30px), (max-width: 1100px) calc(33.33vw - 27px), 250px" alt="Weather forecast illustration showing sun, clouds, and rain" width="700" height="682" loading="lazy" decoding="async">
+        </picture>
         <h2>Weather Forecast</h2>
         <p>Get real-time weather updates to plan farming activities.</p>
     </a>
 
     <a href="/ask-ai" class="card">
-        <img src="{{ url_for('static', filename='images/close-up.jpg') }}" alt="Farmer holding a digital tablet in a crop field using Ask AI" width="1170" height="920" loading="lazy" decoding="async">
+        <picture>
+          <source type="image/avif" srcset="{{ url_for('static', filename='images/close-up-400.avif') }} 400w, {{ url_for('static', filename='images/close-up-700.avif') }} 700w, {{ url_for('static', filename='images/close-up-1170.avif') }} 1170w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 820px) calc(50vw - 30px), (max-width: 1100px) calc(33.33vw - 27px), 250px">
+          <source type="image/webp" srcset="{{ url_for('static', filename='images/close-up-400.webp') }} 400w, {{ url_for('static', filename='images/close-up-700.webp') }} 700w, {{ url_for('static', filename='images/close-up-1170.webp') }} 1170w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 820px) calc(50vw - 30px), (max-width: 1100px) calc(33.33vw - 27px), 250px">
+          <img src="{{ url_for('static', filename='images/close-up-700.jpg') }}" srcset="{{ url_for('static', filename='images/close-up-400.jpg') }} 400w, {{ url_for('static', filename='images/close-up-700.jpg') }} 700w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 820px) calc(50vw - 30px), (max-width: 1100px) calc(33.33vw - 27px), 250px" alt="Farmer holding a digital tablet in a crop field using Ask AI" width="700" height="550" loading="lazy" decoding="async">
+        </picture>
         <h2>Ask From AI</h2>
         <p>Know detailed information about any plant or crop using AI.</p>
     </a>
 
     <a href="/about" class="card">
-      <img src="{{ url_for('static', filename='images/about-card.jpg') }}" alt="Farmers and agricultural advisors collaborating with digital tools" width="768" height="512" loading="lazy" decoding="async">
+      <picture>
+        <source type="image/avif" srcset="{{ url_for('static', filename='images/about-card-400.avif') }} 400w, {{ url_for('static', filename='images/about-card-768.avif') }} 768w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 820px) calc(50vw - 30px), (max-width: 1100px) calc(33.33vw - 27px), 250px">
+        <source type="image/webp" srcset="{{ url_for('static', filename='images/about-card-400.webp') }} 400w, {{ url_for('static', filename='images/about-card-768.webp') }} 768w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 820px) calc(50vw - 30px), (max-width: 1100px) calc(33.33vw - 27px), 250px">
+        <img src="{{ url_for('static', filename='images/about-card-400.jpg') }}" srcset="{{ url_for('static', filename='images/about-card-400.jpg') }} 400w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 820px) calc(50vw - 30px), (max-width: 1100px) calc(33.33vw - 27px), 250px" alt="Farmers and agricultural advisors collaborating with digital tools" width="400" height="266" loading="lazy" decoding="async">
+      </picture>
       <h2>About HelpForFarmer</h2>
       <p>Learn more about our mission, team, and how we help farmers through technology.</p>
     </a>
   
+  </section>
+
+  <section class="home-overview" aria-label="HelpForFarmer Digital Agriculture Overview">
+    <div class="home-overview-inner">
+      <h2>How Help For Farmer Supports Everyday Smart Farming</h2>
+      <p>
+        HelpForFarmer is a practical digital agriculture portal and smart farming platform online designed
+        to make reliable crop and field information easier to reach during daily agricultural work. According
+        to the <a href="https://www.fao.org/e-agriculture/">FAO e-Agriculture digital innovation initiative</a>,
+        accessible information and communication technologies help farming communities exchange agricultural
+        knowledge and make better-informed production decisions. Instead of searching across scattered sites,
+        growers can access core field and post-harvest utilities from one straightforward website.
+      </p>
+      <p>
+        On Help For Farmer, you can upload a leaf photograph for AI crop disease prediction across 38
+        crop-leaf classes with a confidence percentage, check current conditions and a 5-day outlook on the
+        Weather Forecast dashboard by city name or device location, and search nearby facilities by PIN code
+        and radius using the Cold Storage Locator. Users can also browse modern equipment in the Agricultural
+        Tools directory or look up crop-specific cultivation, care, and harvest notes with the Ask-AI farming
+        assistant.
+      </p>
+
+      <h3>Connecting Crop Care, Weather, and Storage in One Place</h3>
+      <p>
+        Combining visual disease screening, local weather tracking, AI crop guidance, and post-harvest
+        storage discovery helps growers prepare seedbeds, monitor leaf stress early, and plan harvest handling
+        more confidently. You can learn more about our mission on the About HelpForFarmer page or read
+        practical field articles on our agricultural blog.
+      </p>
+
+      <h2>Benefits of HelpForFarmer for Modern Agriculture</h2>
+      <p>
+        Managing crops often means jumping between disconnected websites for weather, diagnostics, equipment,
+        and storage. HelpForFarmer brings crop disease prediction, local weather forecasts, farming tools
+        information, AI crop guidance, and cold storage discovery into one free, no-login workflow.
+      </p>
+
+      <h2>How Digital Agriculture Supports Smart Farming</h2>
+      <p>
+        Digital information helps farmers act earlier and plan field schedules with less guesswork. Reviewing
+        humidity, wind speed, air quality, and 3-hour forecasts guides irrigation and spraying windows, while
+        leaf image screening flags potential plant stress before symptoms spread across a plot.
+      </p>
+
+      <h2>Supporting Crop Care and Post-Harvest Planning</h2>
+      <p>
+        Consistent support matters from sowing to storage. Growers can check soil and crop-care notes in
+        Ask-AI, screen foliage on Disease Prediction, track harvest-week weather, and locate nearby cold
+        storage facilities by PIN code to protect harvested produce.
+      </p>
+
+      <h2>Who Can Use HelpForFarmer?</h2>
+      <p>
+        Help For Farmer serves active farmers, backyard growers, agriculture students, and anyone seeking
+        practical farming knowledge online. Every utility—from leaf screening and equipment browsing to local
+        forecasts and the agricultural blog—works directly in the browser.
+      </p>
+    </div>
+  </section>
+
+  <section class="home-faq" aria-label="Frequently Asked Questions">
+    <div class="home-faq-inner">
+      <div class="home-faq-header">
+        <span class="home-faq-badge">Quick Answers</span>
+        <h2>Frequently Asked Questions</h2>
+        <p class="home-faq-subtitle">Everything you need to know about using HelpForFarmer tools on your farm.</p>
+      </div>
+
+      <div class="home-faq-list">
+        <article class="home-faq-item">
+          <h3>What is HelpForFarmer?</h3>
+          <p>
+            HelpForFarmer is a free digital agriculture portal offering AI leaf disease screening, local weather
+            forecasts, an Ask-AI crop assistant, a farming tools directory, a cold storage locator, and field
+            guides.
+          </p>
+        </article>
+
+        <article class="home-faq-item">
+          <h3>How does AI crop disease prediction work?</h3>
+          <p>
+            Upload or drag and drop a clear leaf photo on the Disease Prediction page. The image model classifies
+            it across 38 crop-leaf classes and returns the predicted label with a confidence percentage.
+          </p>
+        </article>
+
+        <article class="home-faq-item">
+          <h3>Can I check weather forecasts for my location?</h3>
+          <p>
+            Yes. On the Weather Forecast page, search by city name or use your device location for current
+            conditions, air quality, sunrise and sunset times, 3-hour intervals, and a 5-day outlook.
+          </p>
+        </article>
+
+        <article class="home-faq-item">
+          <h3>How can I find nearby cold storage facilities?</h3>
+          <p>
+            In the Cold Storage Locator, enter your PIN code and a 1–100 km radius to view nearby facilities on
+            an interactive map with addresses and ratings.
+          </p>
+        </article>
+
+        <article class="home-faq-item">
+          <h3>What can I ask the AI farming assistant?</h3>
+          <p>
+            Enter any crop or plant name in Ask-AI—such as Tomato, Rice, Wheat, Corn, or Potato—to get structured
+            notes on climate, soil, watering, fertilizers, pests, diseases, and harvesting.
+          </p>
+        </article>
+      </div>
+    </div>
   </section>
 
   <section class="home-blog-callout" aria-label="Farming Guides and Blog">

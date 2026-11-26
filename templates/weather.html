@@ -6,8 +6,8 @@
   <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}">
   <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/weather.css') }}">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
   
+
 
 
 </head>
@@ -91,6 +91,82 @@
         </section>
     </main>
   </div>
+
+  <section class="tool-guide-section" aria-label="Farm Weather Dashboard Guide and FAQs">
+    <div class="tool-guide-intro">
+      <h2>Plan Field Schedules with Local Weather &amp; 5-Day Forecasts</h2>
+      <p>
+        Timing farm work around shifting temperature, humidity, wind, and rainfall protects inputs and improves crop
+        outcomes. On the HelpForFarmer Weather Dashboard, you can search by town or city name or tap the GPS location
+        button to view current conditions, feels-like temperature, humidity percentage, wind speed in m/s, local air
+        quality status, sunrise and sunset times, Today's 3-Hour Forecast, and a clickable 5-Day Forecast.
+      </p>
+      <p>
+        Clicking any day card inside the 5-Day Forecast opens a detailed 3-hour timeline for that date—showing how
+        temperature, humidity, and wind speed change through the day so you can schedule sensitive operations with
+        confidence.
+      </p>
+    </div>
+
+    <div class="tool-guide-grid">
+      <div class="tool-guide-card">
+        <h3>Using Weather Metrics for Farm Tasks</h3>
+        <ul class="tool-guide-list">
+          <li><strong>Spraying &amp; foliar inputs:</strong> Watch wind speed (m/s) and upcoming 3-hour blocks to spray during calmer hours with enough dry time before rain arrives.</li>
+          <li><strong>Irrigation scheduling:</strong> Pair temperature, feels-like readings, and sunrise/sunset times to irrigate in cooler morning or evening windows and avoid watering right before rain.</li>
+          <li><strong>Disease watchpoints:</strong> High overnight humidity and warm damp spells raise fungal pressure on susceptible foliage—inspect lower leaves closely afterward.</li>
+          <li><strong>Crew &amp; harvest planning:</strong> Check Air Quality ratings alongside wind and temperature during dry threshing, sorting, and field transport days.</li>
+        </ul>
+      </div>
+
+      <div class="tool-guide-card">
+        <h3>Getting the Most Accurate Local Outlook</h3>
+        <ul class="tool-guide-list">
+          <li><strong>Use GPS location in the field:</strong> Tap the location pin button when standing near your plots to pull coordinates rather than relying on a distant city center.</li>
+          <li><strong>Drill into future days:</strong> Select any card in the 5-Day Forecast to expand its Detailed 3-Hour Forecast for morning, afternoon, and evening conditions.</li>
+          <li><strong>Re-check on task morning:</strong> Multi-day outlooks guide weekly planning, while same-morning 3-hour readings capture fast-moving showers and wind shifts.</li>
+          <li><strong>Prepare before extremes:</strong> Clear drainage channels ahead of heavy rain alerts and secure nursery covers or tarps before gusty winds.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tool-guide-faq">
+      <div class="tool-guide-faq-header">
+        <h2>Weather Dashboard FAQs</h2>
+        <p>Answers on reading forecast intervals, units, air quality levels, and location search.</p>
+      </div>
+      <div class="tool-guide-faq-list">
+        <article class="tool-guide-faq-item">
+          <h3>How do I view 3-hour details for a future day?</h3>
+          <p>
+            After searching a city or using your device location, click any card in the 5-Day Forecast section. The
+            Detailed 3-Hour Forecast panel will open below with temperature, humidity, and wind speed per slot.
+          </p>
+        </article>
+        <article class="tool-guide-faq-item">
+          <h3>What units are displayed on the dashboard?</h3>
+          <p>
+            Temperature and feels-like values are displayed in degrees Celsius (°C), wind speed in meters per second
+            (m/s), and relative humidity as a percentage (%).
+          </p>
+        </article>
+        <article class="tool-guide-faq-item">
+          <h3>What do the Air Quality labels mean?</h3>
+          <p>
+            Local air pollution data is summarized into five clear ratings—Good, Moderate, Poor, Very Poor, and
+            Severe—so growers can gauge dust, smoke, or haze conditions during outdoor work.
+          </p>
+        </article>
+        <article class="tool-guide-faq-item">
+          <h3>Why do 5-day forecasts sometimes change?</h3>
+          <p>
+            Atmospheric models update continuously as local pressure, wind, and moisture shift. Treat the 5-day view
+            as a planning guide and re-check Today's 3-Hour Forecast before spraying or harvesting.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
 
   {% include 'partials/related_links.html' %}
 

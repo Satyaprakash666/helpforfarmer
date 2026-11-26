@@ -7,7 +7,7 @@
   <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/about.css') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
   
 
 
@@ -19,9 +19,9 @@
 
   <section class="hero">
     <div class="hero-content">
-      <h1>Rooted in Nature, Growing for the Future</h1>
-      <p>Sustainable farming practices that nourish our community and protect our planet</p>
-      <a href="#about-section" class="cta-button">Learn Our Story</a>
+      <h1>About HelpForFarmer and Our Digital Agriculture Mission</h1>
+      <p>Connecting farmers with practical AI farming assistance, crop disease detection, local weather forecasts, and post-harvest cold storage discovery in one platform</p>
+      <a href="#about-section" class="cta-button">Explore Our Mission</a>
     </div>
   </section>
 
@@ -31,90 +31,34 @@
         <img src="https://images.unsplash.com/photo-1500937386664-56d1dfef3854?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Farmer working in a cultivated green field" loading="lazy" decoding="async">
       </div>
       <div class="about-content">
-        <h2>Our Story</h2>
-        <p>Founded in 2025, Green Acres Farm began with a simple mission: to grow organic produce while preserving the land for future generations. What started as a small family operation has grown into a community hub where sustainable farming meets education and connection.</p>
-        
+        <h2>The HelpForFarmer Mission in Digital Agriculture</h2>
+        <p>The HelpForFarmer mission is to make practical digital agriculture and smart farming tools accessible to growers from one straightforward web platform. Throughout the season, farmers make time-sensitive decisions around crop health, local weather, equipment selection, and post-harvest storage, yet useful guidance is often spread across disconnected sources.</p>
+
         <div class="values">
-          <h3>Our Values</h3>
+          <h3>Farming Challenges HelpForFarmer Aims to Address</h3>
+          <p>Late detection of leaf infections, sudden weather shifts, and difficulty locating nearby cold storage facilities can add stress and reduce harvest quality. According to the <a href="https://www.fao.org/plant-production-protection/en/">FAO Plant Production and Protection Division</a>, sustainable crop management depends on timely monitoring and early recognition of plant health issues rather than reactive spraying alone. HelpForFarmer brings practical digital tools together to support earlier awareness and better daily planning.</p>
+
+          <h3>How HelpForFarmer Features Support Farmers</h3>
           <div class="value-item">
-            <h4>Sustainability</h4>
-            <p>We implement regenerative farming practices that improve soil health, conserve water, and reduce our carbon footprint.</p>
+            <h4>AI Crop Disease Prediction</h4>
+            <p>Growers can upload a plant leaf photograph on the Disease Prediction page to screen across 38 crop-leaf classes with a confidence percentage before consulting an agronomist.</p>
           </div>
           <div class="value-item">
-            <h4>Organic Farming</h4>
-            <p>We grow without synthetic pesticides or fertilizers, ensuring our produce is as natural and nutritious as possible.</p>
+            <h4>Local Weather and Field Planning</h4>
+            <p>The Weather Forecast dashboard provides current conditions, air quality, 3-hour updates, and a 5-day outlook by city name or device location to help time irrigation, spraying, and harvesting.</p>
           </div>
           <div class="value-item">
-            <h4>Community Involvement</h4>
-            <p>We believe in the power of community. Through farm tours, workshops, and volunteer programs, we connect people with the land.</p>
+            <h4>PIN-Code Cold Storage Locator</h4>
+            <p>Farmers can search nearby storage facilities by PIN code and distance radius on an interactive map with our Cold Storage Locator to plan post-harvest preservation.</p>
           </div>
-        </div>
-        
-        <div class="quote">
-          <blockquote>
-            "The best fertilizer is the farmer's shadow. We work with nature, not against it, to create abundance for our community."
-          </blockquote>
-          <cite>- Satya Prakash Shrivastava, Founder</cite>
+          <div class="value-item">
+            <h4>Ask-AI Assistant, Farming Tools, and Guides</h4>
+            <p>Through the Ask-AI crop assistant, Agricultural Tools directory, and practical articles on the HelpForFarmer blog, users can look up crop care notes, review modern farming equipment, and read field guides without needing an account. Automated predictions and AI notes are meant to support field preparation alongside local agricultural extension specialists.</p>
+          </div>
         </div>
       </div>
     </div>
   </section>
-
-
-
-
-
-
-
-
-
-
-  
-
-  <!-- <section class="team-section">
-    <div class="container">
-      <h2>Meet Our Team</h2>
-      <div class="team-grid">
-        
-        <div class="team-card">
-          <div class="team-image">
-            <img src="{{ url_for('static', filename='images/satya.jpg') }}" alt="Satya Prakash Shrivastava, Founder and Backend Developer" loading="lazy" decoding="async">
-          </div>
-          <h3>Satya Prakash <br> Shrivastava</h3>
-          <p class="role">Founder & AIML / Server / Backend Developer</p>
-          <p class="bio">Satya leads the AI/ML model development, server-side logic, and backend systems for HelpForFarmer, delivering smart and scalable solutions for modern agriculture.</p>
-        </div>
-        
-        <div class="team-card">
-          <div class="team-image">
-            <img src="{{ url_for('static', filename='images/krishna2.jpg') }}" alt="Krishna Pal, Co-Founder and Database Manager" loading="lazy" decoding="async">
-          </div>
-          <h3>Krishna Pal</h3>
-          <p class="role">Co-Founder & Database Manager / Site Debugger</p>
-          <p class="bio">Krishna, as a co-founder, manages and organizes our database systems and helps in debugging the website to ensure everything runs smoothly.</p>
-        </div>
-        
-        <div class="team-card">
-          <div class="team-image">
-            <img src="{{ url_for('static', filename='images/harshit.jpg') }}" alt="Harshit Sharma, Frontend Developer" loading="lazy" decoding="async">
-          </div>
-          <h3>Harshit Sharma</h3>
-          <p class="role">Frontend Developer</p>
-          <p class="bio">Harshit crafts intuitive and user-friendly interfaces that help farmers easily navigate and use the tools available on our platform.</p>
-        </div>
-  
-        <div class="team-card">
-          <div class="team-image">
-            <img src="{{ url_for('static', filename='images/shivika.jpg') }}" alt="Shivika Kulshrestha, Information Gatherer and Review Analyst" loading="lazy" decoding="async">
-          </div>
-          <h3>Shivika Kulshrestha</h3>
-          <p class="role">Information Gatherer & Review Analyst</p>
-          <p class="bio">Shivika focuses on gathering useful information and collecting reviews from customers and clients to help improve and align our services with user needs.</p>
-        </div>
-        
-      </div>
-    </div>
-  </section> -->
 
 
 

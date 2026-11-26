@@ -70,6 +70,84 @@
     </div>
   </section>
 
+  <section class="tool-guide-section" aria-label="Plant Disease Detection Guide and FAQs">
+    <div class="tool-guide-intro">
+      <h2>How AI Plant Disease Screening Works</h2>
+      <p>
+        Our Plant Disease Prediction tool analyzes uploaded leaf photographs using an image classification model
+        trained across 38 crop-leaf classes spanning 14 common crops: apple, blueberry, cherry, corn (maize), grape,
+        orange, peach, bell pepper, potato, raspberry, soybean, squash, strawberry, and tomato. It evaluates
+        surface discoloration, lesion margins, spots, rust pustules, and powdery coatings to return both the most
+        likely condition and a confidence percentage.
+      </p>
+      <p>
+        Early visual screening helps growers catch fungal, bacterial, and viral leaf stress before symptoms spread
+        across rows. Use each prediction as a fast field-scouting checkpoint alongside physical inspection and local
+        agronomic advice before deciding on sprays or pruning.
+      </p>
+    </div>
+
+    <div class="tool-guide-grid">
+      <div class="tool-guide-card">
+        <h3>Leaf Photo Tips for Higher Accuracy</h3>
+        <ul class="tool-guide-list">
+          <li><strong>Pick an active symptom leaf:</strong> Choose a fresh leaf showing clear spots, blights, or mildew rather than a completely withered or torn leaf.</li>
+          <li><strong>Shoot in even natural daylight:</strong> Avoid harsh flash glare, deep shadows, or sunset color casts that alter leaf tone.</li>
+          <li><strong>Use a clean neutral background:</strong> Hold plain paper or cloth behind the leaf so dark soil and neighboring foliage do not distract the classifier.</li>
+          <li><strong>Focus sharply on lesions:</strong> Hold the camera steady and tap to focus directly on the affected area before uploading.</li>
+        </ul>
+      </div>
+
+      <div class="tool-guide-card">
+        <h3>Understanding Confidence Scores &amp; Next Steps</h3>
+        <ul class="tool-guide-list">
+          <li><strong>High confidence vs. borderline scores:</strong> Strong single-leaf matches yield higher percentages, while mixed infections, blurry shots, or unsupported plant species lower confidence.</li>
+          <li><strong>Rule out non-infectious stress:</strong> Sunscald, hail damage, nutrient deficiencies, and herbicide drift can mimic leaf spot or blight patterns.</li>
+          <li><strong>Verify before chemical treatment:</strong> Never apply restricted or expensive fungicides or bactericides from a single automated result—confirm with a local extension advisor or plant clinic.</li>
+          <li><strong>Check related conditions:</strong> Review local humidity and rainfall patterns after diagnosis, as prolonged dampness drives many foliar infections.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tool-guide-faq">
+      <div class="tool-guide-faq-header">
+        <h2>Disease Prediction FAQs</h2>
+        <p>Quick answers about supported crops, leaf photos, and reading your prediction results.</p>
+      </div>
+      <div class="tool-guide-faq-list">
+        <article class="tool-guide-faq-item">
+          <h3>Which crops and leaf diseases are supported?</h3>
+          <p>
+            The classifier covers 38 crop-leaf classes across apple, blueberry, cherry, corn, grape, orange, peach,
+            bell pepper, potato, raspberry, soybean, squash, strawberry, and tomato—including healthy leaves and
+            common scabs, blights, rusts, mildews, leaf molds, and viral patterns.
+          </p>
+        </article>
+        <article class="tool-guide-faq-item">
+          <h3>What kind of photo gives the best prediction?</h3>
+          <p>
+            A sharp, well-lit, close-up photograph of a single affected leaf against a plain background works best.
+            You can also test sample images from the Google Drive link above the upload box.
+          </p>
+        </article>
+        <article class="tool-guide-faq-item">
+          <h3>Why did my leaf photo return a low confidence score?</h3>
+          <p>
+            Low confidence usually happens when lighting is dim, the leaf is out of focus, soil fills most of the
+            frame, multiple issues overlap on one leaf, or the plant species is outside the 14 trained crops.
+          </p>
+        </article>
+        <article class="tool-guide-faq-item">
+          <h3>Does this tool replace an agronomist or lab test?</h3>
+          <p>
+            No. It is a rapid visual screening aid to support early awareness. Confirm severe outbreaks, root or stem
+            rot, and treatment dosages with a certified agronomist or agricultural extension center.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
   {% include 'partials/related_links.html' %}
 
   <!-- Footer -->

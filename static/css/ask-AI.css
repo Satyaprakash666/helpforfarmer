@@ -14,10 +14,14 @@
   --transition: all 0.3s ease;
 }
 
-/* Add spacing to prevent navbar overlap */
+/* Match breadcrumb and blog container width */
 .page {
-  padding-top: 70px; 
-  font-family: 'Poppins', sans-serif;/* Adjust this value based on your navbar height */
+  width: 100%;
+  max-width: 1200px;
+  margin: 16px auto 0;
+  padding: 0 20px;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
 }
 
 .hero-section {
@@ -28,6 +32,7 @@
   color: var(--white);
   border-radius: var(--border-radius);
   box-shadow: var(--shadow);
+  box-sizing: border-box;
 }
 
 .hero-section h1 {
@@ -267,6 +272,11 @@
 
 /* Responsive adjustments */
 @media (max-width: 768px) {
+  .page {
+    margin-top: 14px;
+    padding: 0 14px;
+  }
+
   .hero-section h1 {
     font-size: 2rem;
   }

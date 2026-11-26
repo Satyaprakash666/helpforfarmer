@@ -3,9 +3,6 @@
 <title>{{ seo.title }}</title>
 <meta name="description" content="{{ seo.description }}">
 <link rel="canonical" href="{{ seo.canonical_url }}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/breadcrumbs.css') }}">
 <meta property="og:title" content="{{ seo.og_title | default(seo.title) }}">
 <meta property="og:description" content="{{ seo.og_description | default(seo.description) }}">

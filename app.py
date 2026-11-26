@@ -81,7 +81,7 @@ SEO_METADATA = {
         "title": "Modern Agricultural Tools & Equipment | HelpForFarmer",
         "description": "Explore modern agricultural tools and farming technologies on HelpForFarmer, complete with photos, detailed descriptions, and direct buying links.",
         "og_type": "website",
-        "image": "images/drone.jpg",
+        "image": "images/drone-700.jpg",
         "breadcrumb_label": "Agricultural Tools",
         "related_links": [
             {
@@ -110,7 +110,7 @@ SEO_METADATA = {
         "title": "AI Plant & Crop Disease Prediction | HelpForFarmer",
         "description": "Upload a plant leaf photo for instant AI crop disease prediction and confidence scores to spot leaf infections early and protect your harvest.",
         "og_type": "website",
-        "image": "images/Keep_Garden-Header.jpg",
+        "image": "images/Keep_Garden-Header-700.jpg",
         "breadcrumb_label": "Disease Prediction",
         "related_links": [
             {
@@ -134,7 +134,7 @@ SEO_METADATA = {
         "title": "Find Cold Storage Facilities Near You | HelpForFarmer",
         "description": "Find nearby cold storage facilities by PIN code and search radius on an interactive map, with ratings, addresses, and directions on HelpForFarmer.",
         "og_type": "website",
-        "image": "images/NE-Cold-Storage-Rendering.jpg",
+        "image": "images/NE-Cold-Storage-Rendering-700.jpg",
         "breadcrumb_label": "Cold Storage Locator",
         "related_links": [
             {
@@ -158,7 +158,7 @@ SEO_METADATA = {
         "title": "Farm & Agricultural Weather Forecast | HelpForFarmer",
         "description": "Check real-time local weather, air quality, humidity, wind speed, hourly updates, and 5-day forecasts by city or location to plan farm operations.",
         "og_type": "website",
-        "image": "images/cloud-weather-with-sun-and-rain-vector-17952012.jpg",
+        "image": "images/cloud-weather-with-sun-and-rain-vector-17952012-700.jpg",
         "breadcrumb_label": "Weather Forecast",
         "related_links": [
             {
@@ -182,7 +182,7 @@ SEO_METADATA = {
         "title": "Ask AI Crop & Plant Care Assistant | HelpForFarmer",
         "description": "Ask our AI assistant for detailed crop and plant guidance, including growing conditions, care tips, common issues, and harvest advice for your farm.",
         "og_type": "website",
-        "image": "images/close-up.jpg",
+        "image": "images/close-up-700.jpg",
         "breadcrumb_label": "Ask AI",
         "related_links": [
             {
