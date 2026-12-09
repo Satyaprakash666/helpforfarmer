@@ -52,15 +52,19 @@ window.onload = function () {
                 readMoreBtn.textContent = 'Read More';
                 readMoreBtn.style.display = 'none'; 
                 
+                const actionsRow = document.createElement('div');
+                actionsRow.className = 'tool-actions';
+
                 if (tool.link && tool.link !== 'no-link') {
                     const buyNowBtn = document.createElement('a');
                     buyNowBtn.href = tool.link;
                     buyNowBtn.target = '_blank';
+                    buyNowBtn.rel = 'noopener noreferrer';
                     buyNowBtn.className = 'buy-now-btn';
                     buyNowBtn.textContent = 'Buy Now';
-                    content.appendChild(buyNowBtn);
+                    actionsRow.appendChild(buyNowBtn);
                 }
-                
+
                 readMoreBtn.addEventListener('click', () => {
                     if (description.classList.contains('expanded')) {
                         description.classList.remove('expanded');
@@ -70,10 +74,12 @@ window.onload = function () {
                         readMoreBtn.textContent = 'Show Less';
                     }
                 });
-                
+
+                actionsRow.appendChild(readMoreBtn);
+
                 content.appendChild(title);
                 content.appendChild(description);
-                content.appendChild(readMoreBtn);
+                content.appendChild(actionsRow);
                 
                 toolCard.appendChild(img);
                 toolCard.appendChild(content);

@@ -1,17 +1,14 @@
-* {
-    margin: 0;
-    padding: 0;
+.container,
+.container *,
+.page-layout,
+.page-layout * {
     box-sizing: border-box;
-    /* font-family: 'Roboto', sans-serif; */
-    font-family: 'Poppins', sans-serif;
 }
 
 body {
     background-color: #f5f7fa;
     color: #333;
-    padding: 20px;
-    margin: 0 auto;
-    
+    font-family: 'Poppins', sans-serif;
 }
 
 .page-layout {
@@ -54,9 +51,10 @@ body {
     margin-bottom: 20px;
 }
 
-h1, h2 {
+.container h1,
+.container_2 h2 {
     color: #2c3e50;
-    margin-bottom: 20px;
+    margin: 0 0 20px;
     text-align: center;
     font-weight: 500;
     font-size: 1.5em;
@@ -118,7 +116,7 @@ h1, h2 {
 }
 
 /* Style the number input arrows */
-input[type="number"] {
+#pincodeForm input[type="number"] {
     appearance: textfield; /* Standard */
     padding: 12px 15px;
     border: 1px solid #ddd;
@@ -126,22 +124,23 @@ input[type="number"] {
     font-size: 16px;
     outline: none;
     transition: border-color 0.3s;
+    font-family: 'Poppins', sans-serif;
 }
 
 /* Webkit browsers like Chrome, Safari */
-input[type="number"]::-webkit-inner-spin-button, 
-input[type="number"]::-webkit-outer-spin-button { 
+#pincodeForm input[type="number"]::-webkit-inner-spin-button, 
+#pincodeForm input[type="number"]::-webkit-outer-spin-button { 
     opacity: 1;
     margin-left: 15px;
     height: 20px;
 }
 
-input[type="number"]:focus {
+#pincodeForm input[type="number"]:focus {
     border-color: #db3434;
     box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
 }
 
-input[type="text"] {
+#pincodeForm input[type="text"] {
     padding: 12px 15px;
     border: 1px solid #ddd;
     border-radius: 4px;
@@ -151,28 +150,30 @@ input[type="text"] {
     max-width: 300px;
     outline: none;
     transition: border-color 0.3s;
+    font-family: 'Poppins', sans-serif;
 }
 
-input[type="text"]:focus {
+#pincodeForm input[type="text"]:focus {
     border-color: #3498db;
     box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
 }
 
-button {
+#pincodeForm button[type="submit"] {
     background-color: #38af3c;
     color: white;
     border: none;
     padding: 12px 30px;
+    min-height: 46px;
     border-radius: 8px;
     cursor: pointer;
     font-size: 16px;
     font-weight: 500;
+    font-family: 'Poppins', sans-serif;
     transition: all 0.3s;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-    /* margin-left: 10px; */
 }
 
-button:hover {
+#pincodeForm button[type="submit"]:hover {
     background-color:#2d8a30;
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
@@ -227,6 +228,7 @@ button:hover {
 
 .facility-content {
     flex-grow: 1;
+    min-width: 0;
 }
 
 .facility-name {
@@ -234,12 +236,14 @@ button:hover {
     font-size: 17px;
     margin-bottom: 5px;
     color: #2c3e50;
+    overflow-wrap: anywhere;
 }
 
 .facility-address {
     color: #555;
     font-size: 14px;
     margin-top: 5px;
+    overflow-wrap: anywhere;
 }
 
 /* Star rating styles */
@@ -384,44 +388,132 @@ button:hover {
     100% { transform: rotate(360deg); }
 }
 
-/* Mobile responsive design */
-@media (max-width: 768px) {
-    body {
-        padding: 0;
+/* Tablet and Phone responsive design (800px tablet & 412px phone) */
+@media (max-width: 960px) {
+    .container {
+        padding: 22px;
+        margin: 16px 20px 20px;
     }
-    
+
     .page-layout {
         flex-direction: column-reverse;
-        margin-left: 14px;
-        margin-right: 14px;
-    }
-    
-    .container {
-        padding: 20px;
-        margin-left: 14px;
-        margin-right: 14px;
-    }
-    
-    #pincodeForm {
-        flex-direction: column;
-        align-items: stretch;
+        margin: 16px 20px 20px;
         gap: 20px;
     }
-    
+
+    .map-container {
+        min-height: 0;
+    }
+
+    #pincodeForm {
+        gap: 20px;
+        align-items: flex-end;
+    }
+
+    #pincodeForm .input-group {
+        flex: 1 1 200px;
+    }
+
+    #pincodeForm input[type="text"] {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
+
     .input-with-label {
         max-width: 100%;
     }
-    
-    input[type="text"] {
-        max-width: 100%;
+
+    #pincodeForm input[type="number"] {
+        padding-right: 44px;
+        -moz-appearance: textfield;
     }
-    
+
+    #pincodeForm input[type="number"]::-webkit-inner-spin-button,
+    #pincodeForm input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    .input-label {
+        right: 14px;
+        padding-right: 0;
+    }
+
     #map {
-        height: 350px;
+        height: 400px;
     }
-    
+
+    .container_2 {
+        padding: 22px;
+    }
+
     .facility-list {
-        max-height: 300px;
+        max-height: 400px;
+    }
+}
+
+@media (max-width: 560px) {
+    .container {
+        padding: 16px;
+        margin: 12px 14px 16px;
+    }
+
+    .container h1 {
+        font-size: 1.35rem;
+        margin-bottom: 16px;
+    }
+
+    .page-layout {
+        margin: 12px 14px 16px;
+        gap: 16px;
+    }
+
+    #pincodeForm {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+    }
+
+    #pincodeForm .input-group {
+        flex: 1 1 auto;
+    }
+
+    #pincodeForm button[type="submit"] {
+        width: 100%;
+    }
+
+    #map {
+        height: 310px;
+    }
+
+    .container_2 {
+        padding: 16px;
+    }
+
+    .facility-list {
+        max-height: 360px;
+    }
+
+    .facility-item {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .facility-content {
+        flex: 1 1 170px;
+    }
+
+    .facility-actions {
+        margin-left: auto;
+    }
+
+    .directions-btn,
+    .info-btn {
+        width: 44px;
+        height: 44px;
     }
 }
 

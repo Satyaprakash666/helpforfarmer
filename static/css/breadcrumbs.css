@@ -119,20 +119,27 @@
   margin-top: 14px;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px) and (min-width: 961px) {
   .site-breadcrumb-shell {
-    margin: 102px auto 0;
+    margin: 92px auto 0;
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 960px) {
   .site-breadcrumb-shell {
-    margin: 102px auto 0;
+    margin: 14px auto 0;
+    padding: 0 20px;
+  }
+}
+
+@media (max-width: 560px) {
+  .site-breadcrumb-shell {
+    margin: 12px auto 0;
     padding: 0 14px;
   }
 
   .site-breadcrumb-shell + .page {
-    margin-top: 14px;
+    margin-top: 12px;
     padding-top: 0;
   }
 }
@@ -204,10 +211,21 @@
   color: #4a5a4e;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 960px) {
   .related-resources {
-    margin: 20px 14px 10px;
+    margin: 22px 20px 10px;
+    padding: 18px 20px;
+  }
+}
+
+@media (max-width: 560px) {
+  .related-resources {
+    margin: 18px 14px 10px;
     padding: 16px;
+  }
+
+  .related-links-grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -255,6 +273,12 @@
   color: #c8e6c9;
   text-decoration: none;
   font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.footer-nav-links a {
+  display: inline-block;
+  padding: 4px 2px;
 }
 
 .footer-contact a:hover,

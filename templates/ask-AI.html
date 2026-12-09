@@ -5,7 +5,7 @@
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
   <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}">
   <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/ask-AI.css') }}">
-  <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"> -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
 
 
@@ -29,10 +29,12 @@
       <div class="search-container">
         <form id="crop-search-form">
           <div class="input-group">
-            <div class="search-icon">
-              <i class="fas fa-seedling"></i>
+            <div class="search-input-wrap">
+              <div class="search-icon" aria-hidden="true">
+                <i class="fas fa-seedling"></i>
+              </div>
+              <input type="text" id="crop-name" placeholder="Enter crop or plant name (e.g., Tomato, Rice, Wheat)" required>
             </div>
-            <input type="text" id="crop-name" placeholder="Enter crop or plant name (e.g., Tomato, Rice, Wheat)" required>
             <button type="submit" id="search-btn">
               <i class="fas fa-search"></i> Search
             </button>

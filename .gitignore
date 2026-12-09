@@ -1,1 +1,74 @@
+# 1. Python bytecode and cache files
+
+__pycache__/
+*.py[cod]
+*$py.class
+
+
+# 2. Python packaging and build artifacts
+
+*.egg-info/
+.eggs/
+build/
+dist/
+pip-wheel-metadata/
+
+
+# 3. Testing, linting, and type-checking caches
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+
+
+# 4. Virtual environments
+
+venv/
+.venv/
+env/
+ENV/
+
+
+# 5. Environment variables and secrets
+
 .env
+.env.*
+!.env.example
+
+
+# 6. Flask instance files and application logs
+
+instance/
+*.log
+
+
+# 7. IDE and editor files
+
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+
+# 8. Operating system files
+
+.DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+
+# 9. Optional local development files
+
+# Uncomment these only if these directories contain
+# generated files that should not be committed.
+# .cache/
+# tmp/
+# temp/

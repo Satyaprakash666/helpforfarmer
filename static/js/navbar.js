@@ -63,6 +63,66 @@ function redirectToPage(url) {
     });
 }
 
+let navGlobalListenersBound = false;
+
+function setMobileNavState(isOpen) {
+    const nav = document.querySelector('nav.site-nav, nav:not(.breadcrumb-nav)');
+    const toggle = nav ? nav.querySelector('.nav-toggle') : null;
+    if (!nav || !toggle) {
+        return;
+    }
+    nav.classList.toggle('is-open', isOpen);
+    toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+}
+
+function setupMobileNav() {
+    const nav = document.querySelector('nav.site-nav, nav:not(.breadcrumb-nav)');
+    const toggle = nav ? nav.querySelector('.nav-toggle') : null;
+    const navLinks = nav ? nav.querySelector('#primary-nav-links, .nav-links') : null;
+
+    if (!nav || !toggle || !navLinks) {
+        return;
+    }
+
+    if (toggle.dataset.mobileNavBound !== 'true') {
+        toggle.dataset.mobileNavBound = 'true';
+        toggle.addEventListener('click', function () {
+            const isCurrentlyOpen = nav.classList.contains('is-open');
+            setMobileNavState(!isCurrentlyOpen);
+        });
+    }
+
+    if (!navGlobalListenersBound) {
+        navGlobalListenersBound = true;
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                const activeNav = document.querySelector('nav.site-nav.is-open');
+                if (activeNav) {
+                    const activeToggle = activeNav.querySelector('.nav-toggle');
+                    setMobileNavState(false);
+                    if (activeToggle) {
+                        activeToggle.focus();
+                    }
+                }
+            }
+        });
+
+        document.addEventListener('click', function (e) {
+            const activeNav = document.querySelector('nav.site-nav.is-open');
+            if (activeNav && !activeNav.contains(e.target)) {
+                setMobileNavState(false);
+            }
+        });
+
+        window.addEventListener('resize', function () {
+            if (window.innerWidth > 960) {
+                setMobileNavState(false);
+            }
+        });
+    }
+}
+
 // Function to load navbar HTML
 function loadNavbar() {
     const navbarPlaceholder = document.getElementById("navbar-placeholder");
@@ -72,6 +132,7 @@ function loadNavbar() {
     }
     if (navbarPlaceholder.children.length > 0) {
         setupNavButtons();
+        setupMobileNav();
         return;
     }
     console.log('Loading navbar HTML');
@@ -87,6 +148,7 @@ function loadNavbar() {
             navbarPlaceholder.innerHTML = data;
             console.log('Navbar HTML loaded');
             setupNavButtons();
+            setupMobileNav();
         })
         .catch(error => console.error("Error loading the navbar:", error));
 }
@@ -102,6 +164,7 @@ function setupNavButtons() {
         
         newButton.addEventListener('click', function(e) {
             e.preventDefault();
+            setMobileNavState(false);
             const url = this.getAttribute('href');
             console.log('Button clicked, URL:', url);
             if (url) {

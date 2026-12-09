@@ -50,13 +50,24 @@ inv_code = {v: k for k, v in code.items()}
 
 DEFAULT_PRODUCTION_SITE_URL = "https://helpforfarmer.app"
 SITE_NAME = "HelpForFarmer"
+SITE_ALTERNATE_NAME = "Help For Farmer"
+SITE_EMAIL = "helpforfarmer04@gmail.com"
 SITE_DESCRIPTION = (
     "HelpForFarmer is a digital agricultural assistance platform offering AI plant "
     "disease prediction, weather forecasts, cold storage lookup, farming tools "
     "information, and AI crop guidance."
 )
-SITE_LOGO_PATH = "images/favicon.png"
+SITE_LOGO_PATH = "images/helpforfarmer-logo-1.webp"
+SITE_LOGO_WIDTH = 361
+SITE_LOGO_HEIGHT = 361
 DEFAULT_OG_IMAGE_PATH = "images/og-default.jpg"
+
+ROBOTS_DISALLOW_PATHS = (
+    "/predict",
+    "/get-cold-storage",
+    "/get_crop_info",
+    "/get-api-key",
+)
 
 
 def get_site_url():
@@ -327,19 +338,34 @@ def _resolve_social_image_url(image_rel_path, site_url):
     return f"{site_url}{url_for('static', filename=candidate)}"
 
 
+PAGE_SCHEMA_TYPES = {
+    "home": "WebPage",
+    "tools": "CollectionPage",
+    "disease": "WebPage",
+    "storage": "WebPage",
+    "weather": "WebPage",
+    "ask_ai": "WebPage",
+    "about": "AboutPage",
+    "blog_index": "CollectionPage",
+    "blog_post": "WebPage",
+}
+
+
 def build_organization_schema(site_url):
     logo_url = f"{site_url}{url_for('static', filename=SITE_LOGO_PATH)}"
     return {
         "@type": "Organization",
         "@id": f"{site_url}/#organization",
         "name": SITE_NAME,
+        "alternateName": SITE_ALTERNATE_NAME,
         "url": f"{site_url}/",
+        "email": SITE_EMAIL,
         "description": SITE_DESCRIPTION,
         "logo": {
             "@type": "ImageObject",
             "url": logo_url,
-            "width": 512,
-            "height": 512,
+            "width": SITE_LOGO_WIDTH,
+            "height": SITE_LOGO_HEIGHT,
         },
     }
 
@@ -355,6 +381,36 @@ def build_website_schema(site_url):
     }
 
 
+def build_webpage_schema(
+    page_key,
+    site_url,
+    canonical_url,
+    title,
+    description,
+    breadcrumb_schema=None,
+    article_schema=None,
+):
+    schema_type = PAGE_SCHEMA_TYPES.get(page_key, "WebPage")
+    schema = {
+        "@type": schema_type,
+        "@id": canonical_url,
+        "url": canonical_url,
+        "name": title,
+        "description": description,
+        "inLanguage": "en",
+        "isPartOf": {"@id": f"{site_url}/#website"},
+    }
+    if breadcrumb_schema:
+        schema["breadcrumb"] = {"@id": breadcrumb_schema["@id"]}
+    if article_schema:
+        schema["mainEntity"] = {"@id": article_schema["@id"]}
+    elif page_key == "about":
+        schema["mainEntity"] = {"@id": f"{site_url}/#organization"}
+    else:
+        schema["about"] = {"@id": f"{site_url}/#organization"}
+    return schema
+
+
 def build_article_schema(article, site_url, canonical_url, fallback_description):
     if not article or not article.get("headline"):
         return None
@@ -365,15 +421,27 @@ def build_article_schema(article, site_url, canonical_url, fallback_description)
         "headline": article["headline"],
         "description": article.get("description") or fallback_description,
         "url": canonical_url,
-        "mainEntityOfPage": {
-            "@type": "WebPage",
-            "@id": canonical_url,
-        },
+        "mainEntityOfPage": {"@id": canonical_url},
         "publisher": {"@id": f"{site_url}/#organization"},
         "isPartOf": {"@id": f"{site_url}/#website"},
     }
 
-    if article.get("image"):
+    if article.get("schema_images"):
+        resolved_images = []
+        for img_spec in article["schema_images"]:
+            candidate = img_spec.get("path")
+            if candidate and os.path.isfile(os.path.join(app.static_folder, candidate)):
+                img_obj = {
+                    "@type": "ImageObject",
+                    "url": f"{site_url}{url_for('static', filename=candidate)}",
+                }
+                if img_spec.get("width") and img_spec.get("height"):
+                    img_obj["width"] = img_spec["width"]
+                    img_obj["height"] = img_spec["height"]
+                resolved_images.append(img_obj)
+        if resolved_images:
+            schema["image"] = resolved_images if len(resolved_images) > 1 else resolved_images[0]
+    elif article.get("image"):
         candidate = article["image"]
         if os.path.isfile(os.path.join(app.static_folder, candidate)):
             schema["image"] = f"{site_url}{url_for('static', filename=candidate)}"
@@ -387,16 +455,17 @@ def build_article_schema(article, site_url, canonical_url, fallback_description)
             schema["author"] = author_val
         else:
             author_type = article.get("author_type", "Person")
-            author_obj = {
-                "@type": author_type,
-                "name": author_val,
-            }
-            author_url = article.get("author_url")
-            if not author_url and author_type == "Organization" and author_val == SITE_NAME:
-                author_url = f"{site_url}/"
-            if author_url:
-                author_obj["url"] = author_url
-            schema["author"] = author_obj
+            if author_type == "Organization" and author_val == SITE_NAME:
+                schema["author"] = {"@id": f"{site_url}/#organization"}
+            else:
+                author_obj = {
+                    "@type": author_type,
+                    "name": author_val,
+                }
+                author_url = article.get("author_url")
+                if author_url:
+                    author_obj["url"] = author_url
+                schema["author"] = author_obj
     if article.get("articleBody"):
         schema["articleBody"] = article["articleBody"]
 
@@ -452,19 +521,29 @@ def build_seo_context(page_key, **overrides):
             ],
         }
 
-    graph = [
-        build_organization_schema(site_url),
-        build_website_schema(site_url),
-    ]
-    if breadcrumb_schema:
-        graph.append(breadcrumb_schema)
-
     article_schema = build_article_schema(
         overrides.get("article"),
         site_url,
         canonical_url,
         description,
     )
+    webpage_schema = build_webpage_schema(
+        page_key,
+        site_url,
+        canonical_url,
+        title,
+        description,
+        breadcrumb_schema=breadcrumb_schema,
+        article_schema=article_schema,
+    )
+
+    graph = [
+        build_organization_schema(site_url),
+        build_website_schema(site_url),
+        webpage_schema,
+    ]
+    if breadcrumb_schema:
+        graph.append(breadcrumb_schema)
     if article_schema:
         graph.append(article_schema)
 
@@ -596,11 +675,12 @@ def blog_post(slug):
             'headline': post['title'],
             'description': post['meta_description'],
             'image': post['image'],
+            'schema_images': post.get('schema_images'),
             'datePublished': post['date_published'],
             'dateModified': post['date_modified'],
             'author': post['author'],
             'author_type': post.get('author_type', 'Organization'),
-            'author_url': post.get('author_url') or f"{get_site_url()}/",
+            'author_url': post.get('author_url'),
             'articleBody': _extract_article_plain_text(post),
         },
     )
@@ -644,9 +724,6 @@ def sitemap_xml():
     seen_urls = set()
     for endpoint in INDEXABLE_ENDPOINTS:
         path = "/" if endpoint == "home" else url_for(endpoint)
-        # Ensure trailing slash for canonical consistency
-        if endpoint != "home" and not path.endswith("/"):
-            path = path + "/"
         loc = f"{site_url}{path}"
         if loc in seen_urls:
             continue
@@ -684,14 +761,8 @@ def robots_txt():
         "User-agent: *",
         "Allow: /",
         "",
-        "# Block API and internal endpoints",
-        "Disallow: /predict",
-        "Disallow: /get-cold-storage",
-        "Disallow: /get_crop_info",
-        "Disallow: /get-tools",
-        "Disallow: /get-api-key",
-        "Disallow: /navbar",
-        "Disallow: /footer",
+        "# Block POST-only inference/proxy APIs and internal config endpoint",
+        *[f"Disallow: {path}" for path in ROBOTS_DISALLOW_PATHS],
         "",
         f"Sitemap: {site_url}/sitemap.xml",
         "",

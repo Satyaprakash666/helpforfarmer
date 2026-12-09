@@ -1,10 +1,13 @@
 import json
 import os
+import re
 import unittest
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from unittest.mock import patch
 from urllib.parse import urlparse
+
+from PIL import Image
 
 import app as flask_app
 
@@ -270,6 +273,23 @@ class SEOFundamentalsTestCase(unittest.TestCase):
         required_og = {"og:title", "og:description", "og:type", "og:url", "og:image", "og:site_name"}
         required_twitter = {"twitter:card", "twitter:title", "twitter:description", "twitter:image"}
 
+        expected_page_images = {
+            "/": "https://helpforfarmer.app/static/images/og-default.jpg",
+            "/tools": "https://helpforfarmer.app/static/images/drone-700.jpg",
+            "/disease": "https://helpforfarmer.app/static/images/Keep_Garden-Header-700.jpg",
+            "/storage": "https://helpforfarmer.app/static/images/NE-Cold-Storage-Rendering-700.jpg",
+            "/weather": "https://helpforfarmer.app/static/images/cloud-weather-with-sun-and-rain-vector-17952012-700.jpg",
+            "/ask-ai": "https://helpforfarmer.app/static/images/close-up-700.jpg",
+            "/about": "https://helpforfarmer.app/static/images/about.png",
+            "/blog/": "https://helpforfarmer.app/static/images/og-default.jpg",
+        }
+
+        og_default_path = os.path.join(flask_app.app.static_folder, "images", "og-default.jpg")
+        self.assertTrue(os.path.isfile(og_default_path), "static/images/og-default.jpg must exist")
+        with Image.open(og_default_path) as og_img:
+            self.assertEqual(og_img.format, "JPEG")
+            self.assertEqual(og_img.size, (1200, 630))
+
         for route, expected_canonical in self.PUBLIC_ROUTES:
             _, parser = self._inspect_route(route)
             self.assertTrue(required_og.issubset(parser.og.keys()), f"Missing OG tags on {route}: {parser.og}")
@@ -293,21 +313,41 @@ class SEOFundamentalsTestCase(unittest.TestCase):
 
             image_url = parser.og["og:image"]
             self.assertTrue(image_url.startswith("https://helpforfarmer.app/static/images/"))
+            if route in expected_page_images:
+                self.assertEqual(image_url, expected_page_images[route])
             image_path = urlparse(image_url).path
             img_res = self.client.get(image_path)
             self.assertEqual(img_res.status_code, 200, f"Social image {image_path} must be accessible")
             img_res.close()
 
     def test_breadcrumbs_and_json_ld(self):
+        expected_page_types = {
+            "/": "WebPage",
+            "/tools": "CollectionPage",
+            "/disease": "WebPage",
+            "/storage": "WebPage",
+            "/weather": "WebPage",
+            "/ask-ai": "WebPage",
+            "/about": "AboutPage",
+            "/blog/": "CollectionPage",
+        }
+
         _, home_parser = self._inspect_route("/")
         self.assertFalse(home_parser.has_breadcrumb_nav, "Homepage must not display breadcrumbs")
         self.assertEqual(len(home_parser.json_ld), 1, "Homepage should have 1 unified JSON-LD @graph block")
+        self.assertEqual(home_parser.json_ld[0]["@context"], "https://schema.org")
         home_graph = home_parser.json_ld[0]["@graph"]
         home_types = [node["@type"] for node in home_graph]
-        self.assertEqual(home_types, ["Organization", "WebSite"])
+        self.assertEqual(home_types, ["Organization", "WebSite", "WebPage"])
         self.assertNotIn("BreadcrumbList", home_types)
         self.assertNotIn("BlogPosting", home_types)
         self.assertNotIn("Article", home_types)
+
+        home_page_node = home_graph[2]
+        self.assertEqual(home_page_node["@id"], "https://helpforfarmer.app/")
+        self.assertEqual(home_page_node["url"], "https://helpforfarmer.app/")
+        self.assertEqual(home_page_node["isPartOf"], {"@id": "https://helpforfarmer.app/#website"})
+        self.assertEqual(home_page_node["about"], {"@id": "https://helpforfarmer.app/#organization"})
 
         for route, expected_items in self.INNER_BREADCRUMBS.items():
             _, parser = self._inspect_route(route)
@@ -328,24 +368,62 @@ class SEOFundamentalsTestCase(unittest.TestCase):
             doc = parser.json_ld[0]
             self.assertEqual(doc["@context"], "https://schema.org")
             graph = doc["@graph"]
+            node_ids = [node.get("@id") for node in graph if node.get("@id")]
+            self.assertEqual(len(node_ids), len(set(node_ids)), f"Duplicate @id values in {route} graph: {node_ids}")
+
             types = [node["@type"] for node in graph]
+            expected_page_type = expected_page_types.get(route, "WebPage")
+            expected_canonical = f"https://helpforfarmer.app{route}"
+
             if route in self.BLOG_ARTICLE_ROUTES:
-                self.assertEqual(types, ["Organization", "WebSite", "BreadcrumbList", "BlogPosting"])
+                self.assertEqual(types, ["Organization", "WebSite", "WebPage", "BreadcrumbList", "BlogPosting"])
+                page_node = next(node for node in graph if node["@type"] == "WebPage")
                 bp = next(node for node in graph if node["@type"] == "BlogPosting")
+                self.assertEqual(page_node["@id"], expected_canonical)
+                self.assertEqual(page_node["url"], expected_canonical)
+                self.assertEqual(page_node["isPartOf"], {"@id": "https://helpforfarmer.app/#website"})
+                self.assertEqual(page_node["breadcrumb"], {"@id": f"{expected_canonical}#breadcrumb"})
+                self.assertEqual(page_node["mainEntity"], {"@id": bp["@id"]})
+
                 self.assertTrue(bp["headline"])
                 self.assertTrue(bp["datePublished"])
                 self.assertRegex(bp["datePublished"], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}([+-]\d{2}:\d{2}|Z)$")
                 self.assertTrue(bp["dateModified"])
                 self.assertRegex(bp["dateModified"], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}([+-]\d{2}:\d{2}|Z)$")
-                self.assertTrue(bp["author"]["name"])
-                self.assertEqual(bp["author"]["url"], "https://helpforfarmer.app/")
-                self.assertEqual(bp["url"], f"https://helpforfarmer.app{route}")
+                self.assertEqual(bp["author"], {"@id": "https://helpforfarmer.app/#organization"})
+                self.assertEqual(bp["url"], expected_canonical)
                 self.assertEqual(bp["mainEntityOfPage"]["@id"], bp["url"])
                 self.assertEqual(bp["publisher"], {"@id": "https://helpforfarmer.app/#organization"})
+
+                images = bp["image"] if isinstance(bp["image"], list) else [bp["image"]]
+                self.assertGreaterEqual(len(images), 1)
+                for img_item in images:
+                    img_url = img_item["url"] if isinstance(img_item, dict) else img_item
+                    self.assertTrue(img_url.startswith("https://helpforfarmer.app/static/images/"))
+                    img_res = self.client.get(urlparse(img_url).path)
+                    self.assertEqual(img_res.status_code, 200, f"Article image {img_url} must return 200")
+                    if isinstance(img_item, dict):
+                        with Image.open(
+                            os.path.join(flask_app.app.static_folder, urlparse(img_url).path.replace("/static/", "", 1))
+                        ) as pil_img:
+                            self.assertEqual((img_item["width"], img_item["height"]), pil_img.size)
+                    img_res.close()
             else:
-                self.assertEqual(types, ["Organization", "WebSite", "BreadcrumbList"])
+                self.assertEqual(types, ["Organization", "WebSite", expected_page_type, "BreadcrumbList"])
                 self.assertNotIn("BlogPosting", types)
                 self.assertNotIn("Article", types)
+                page_node = next(node for node in graph if node["@type"] == expected_page_type)
+                self.assertEqual(page_node["@id"], expected_canonical)
+                self.assertEqual(page_node["url"], expected_canonical)
+                self.assertEqual(page_node["isPartOf"], {"@id": "https://helpforfarmer.app/#website"})
+                self.assertEqual(page_node["breadcrumb"], {"@id": f"{expected_canonical}#breadcrumb"})
+                if route == "/about":
+                    self.assertEqual(page_node["mainEntity"], {"@id": "https://helpforfarmer.app/#organization"})
+                else:
+                    self.assertEqual(page_node["about"], {"@id": "https://helpforfarmer.app/#organization"})
+
+            for disallowed_type in ("WebApplication", "SoftwareApplication", "FAQPage", "HowTo", "Product", "LocalBusiness"):
+                self.assertNotIn(disallowed_type, types)
 
             schema = next(node for node in graph if node["@type"] == "BreadcrumbList")
             elements = schema["itemListElement"]
@@ -378,16 +456,35 @@ class SEOFundamentalsTestCase(unittest.TestCase):
             org = orgs[0]
             self.assertEqual(org["@id"], "https://helpforfarmer.app/#organization")
             self.assertEqual(org["name"], "HelpForFarmer")
+            self.assertEqual(org["alternateName"], "Help For Farmer")
+            self.assertEqual(org["email"], "helpforfarmer04@gmail.com")
             self.assertEqual(org["url"], "https://helpforfarmer.app/")
             self.assertTrue(org["description"])
             self.assertEqual(
-                org["logo"]["url"],
-                "https://helpforfarmer.app/static/images/favicon.png",
+                org["logo"],
+                {
+                    "@type": "ImageObject",
+                    "url": "https://helpforfarmer.app/static/images/helpforfarmer-logo-1.webp",
+                    "width": 361,
+                    "height": 361,
+                },
             )
+            self.assertNotIn("helpforfarmer-logo.webp", json.dumps(doc))
             logo_res = self.client.get(urlparse(org["logo"]["url"]).path)
             self.assertEqual(logo_res.status_code, 200)
             logo_res.close()
-            for unverified in ("sameAs", "address", "telephone", "email", "contactPoint", "legalName"):
+            for unverified in (
+                "sameAs",
+                "address",
+                "telephone",
+                "contactPoint",
+                "legalName",
+                "foundingDate",
+                "founder",
+                "numberOfEmployees",
+                "aggregateRating",
+                "review",
+            ):
                 self.assertNotIn(unverified, org)
 
             site = sites[0]
@@ -581,7 +678,22 @@ class SEOFundamentalsTestCase(unittest.TestCase):
             _, parser = self._inspect_route(path)
             self.assertEqual(parser.canonicals, [loc])
 
-        for excluded in ["/home", "/index", "/ask-AI", "/navbar", "/footer", "/predict", "/get-tools"]:
+        for excluded in [
+            "/home",
+            "/index",
+            "/ask-AI",
+            "/navbar",
+            "/footer",
+            "/predict",
+            "/get-tools",
+            "/get-api-key",
+            "/tools/",
+            "/disease/",
+            "/storage/",
+            "/weather/",
+            "/ask-ai/",
+            "/about/",
+        ]:
             self.assertNotIn(f"https://helpforfarmer.app{excluded}", locs)
 
     def test_robots_txt_valid_and_allows_public_and_rendering_assets(self):
@@ -597,8 +709,91 @@ class SEOFundamentalsTestCase(unittest.TestCase):
         self.assertNotIn("Disallow: /", lines)
         self.assertIn("Sitemap: https://helpforfarmer.app/sitemap.xml", lines)
 
-        for must_not_block in ["/static", "/navbar", "/footer", "/get-tools", "/get-api-key"]:
+        for must_not_block in ["/static", "/navbar", "/footer", "/get-tools"]:
             self.assertNotIn(f"Disallow: {must_not_block}", lines)
+
+        for must_block in ["/predict", "/get-cold-storage", "/get_crop_info", "/get-api-key"]:
+            self.assertIn(f"Disallow: {must_block}", lines)
+
+        static_robots_path = os.path.join(flask_app.BASE_DIR, "robots.txt")
+        self.assertTrue(os.path.isfile(static_robots_path))
+        with open(static_robots_path, "r", encoding="utf-8") as f:
+            static_body = f.read()
+        self.assertEqual(body.replace("\r\n", "\n"), static_body.replace("\r\n", "\n"))
+
+    def test_brand_logo_original_preserved_and_compressed_asset_valid(self):
+        original_logo = os.path.join(flask_app.app.static_folder, "images", "Original", "Brand_Logo.png")
+        square_logo = os.path.join(flask_app.app.static_folder, "images", "helpforfarmer-logo-1.webp")
+        self.assertTrue(os.path.isfile(original_logo), "Original Brand_Logo.png must remain untouched")
+        self.assertTrue(os.path.isfile(square_logo), "Square helpforfarmer-logo-1.webp must exist")
+
+        with Image.open(original_logo) as orig_img:
+            self.assertEqual(orig_img.format, "PNG")
+            self.assertEqual(orig_img.size, (1493, 640))
+        with Image.open(square_logo) as sq_img:
+            self.assertEqual(sq_img.format, "WEBP")
+            self.assertEqual(sq_img.size, (361, 361))
+
+        res = self.client.get("/static/images/helpforfarmer-logo-1.webp")
+        self.assertEqual(res.status_code, 200)
+        res.close()
+
+    def test_homepage_card_container_includes_blogs_card_in_order(self):
+        html, _ = self._inspect_route("/")
+        section_match = re.search(
+            r'<section class="card-container">(.*?)</section>',
+            html,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(section_match, "Homepage must contain <section class='card-container'>")
+        section_html = section_match.group(1)
+
+        cards = re.findall(
+            r'<a href="([^"]+)" class="card">(.*?)</a>',
+            section_html,
+            re.DOTALL,
+        )
+        expected_cards = [
+            ("/tools", "New Farming Tools"),
+            ("/disease", "AI Disease Detection"),
+            ("/storage", "Cold Storage Locator"),
+            ("/weather", "Weather Forecast"),
+            ("/ask-ai", "Ask From AI"),
+            ("/blog/", "Farming Blogs"),
+            ("/about", "About HelpForFarmer"),
+        ]
+        self.assertEqual(len(cards), len(expected_cards))
+
+        for (href, body), (exp_href, exp_heading) in zip(cards, expected_cards):
+            self.assertEqual(href, exp_href)
+            h2_match = re.search(r"<h2>(.*?)</h2>", body, re.DOTALL)
+            self.assertIsNotNone(h2_match)
+            self.assertEqual(h2_match.group(1).strip(), exp_heading)
+            p_match = re.search(r"<p>(.*?)</p>", body, re.DOTALL)
+            self.assertIsNotNone(p_match)
+            self.assertTrue(p_match.group(1).strip())
+
+        blogs_cards = [(href, body) for href, body in cards if href == "/blog/"]
+        self.assertEqual(len(blogs_cards), 1, "Homepage must contain exactly one Blogs card")
+        blogs_body = blogs_cards[0][1]
+        self.assertIn("/static/images/farming-blogs-card-700.jpg", blogs_body)
+        self.assertIn("/static/images/farming-blogs-card-400.webp", blogs_body)
+        self.assertIn("/static/images/farming-blogs-card-1200.webp", blogs_body)
+        self.assertNotIn("field.jpg", blogs_body)
+        self.assertNotIn("field2-686", blogs_body)
+        for asset_url in re.findall(r'/static/images/[^\s"\']+', blogs_body):
+            asset_res = self.client.get(asset_url)
+            self.assertEqual(asset_res.status_code, 200, f"Blogs card asset {asset_url} must return 200")
+            asset_res.close()
+
+        blog_res = self.client.get("/blog/")
+        self.assertEqual(blog_res.status_code, 200)
+        blog_res.close()
+
+    def test_about_page_team_metadata_preserved_unchanged(self):
+        _, parser = self._inspect_route("/about")
+        self.assertEqual(parser.titles[0], "About HelpForFarmer — Agricultural Mission & Team")
+        self.assertIn("and the team behind the platform", parser.descriptions[0])
 
     def test_seo_context_image_fallback_and_overrides(self):
         with flask_app.app.test_request_context("/tools"):

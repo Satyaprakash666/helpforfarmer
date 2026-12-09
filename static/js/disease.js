@@ -63,6 +63,12 @@ document.addEventListener('DOMContentLoaded', function () {
         fileInput.files = files;
     }
 
+    uploadArea.addEventListener('click', function (e) {
+        if (e.target !== fileInput && !e.target.closest('label[for="file-input"]')) {
+            fileInput.click();
+        }
+    });
+
     fileInput.addEventListener('change', function () {
         handleFiles(this.files);
     });
@@ -84,7 +90,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const reader = new FileReader();
         reader.onload = function (e) {
             imagePreview.querySelector('img').src = e.target.result;
-            previewContainer.style.display = 'block';
+            previewContainer.style.display = 'flex';
             resultContainer.style.display = 'none';
         }
         reader.readAsDataURL(file);

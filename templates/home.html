@@ -66,6 +66,15 @@
         <p>Know detailed information about any plant or crop using AI.</p>
     </a>
 
+    <a href="/blog/" class="card">
+        <picture>
+          <source type="image/webp" srcset="{{ url_for('static', filename='images/farming-blogs-card-400.webp') }} 400w, {{ url_for('static', filename='images/farming-blogs-card-700.webp') }} 700w, {{ url_for('static', filename='images/farming-blogs-card-1200.webp') }} 1200w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 820px) calc(50vw - 30px), (max-width: 1100px) calc(33.33vw - 27px), 250px">
+          <img src="{{ url_for('static', filename='images/farming-blogs-card-700.jpg') }}" srcset="{{ url_for('static', filename='images/farming-blogs-card-400.jpg') }} 400w, {{ url_for('static', filename='images/farming-blogs-card-700.jpg') }} 700w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 820px) calc(50vw - 30px), (max-width: 1100px) calc(33.33vw - 27px), 250px" alt="Agricultural guides and farming knowledge for farmers" width="700" height="394" loading="lazy" decoding="async">
+        </picture>
+        <h2>Farming Blogs</h2>
+        <p>Explore farming guides, agricultural insights, crop-care tips, and practical advice for farmers.</p>
+    </a>
+
     <a href="/about" class="card">
       <picture>
         <source type="image/avif" srcset="{{ url_for('static', filename='images/about-card-400.avif') }} 400w, {{ url_for('static', filename='images/about-card-768.avif') }} 768w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 820px) calc(50vw - 30px), (max-width: 1100px) calc(33.33vw - 27px), 250px">

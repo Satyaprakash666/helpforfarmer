@@ -31,6 +31,10 @@ BLOG_POSTS = [
         "image": "images/Keep_Garden-Header-700.jpg",
         "image_width": 700,
         "image_height": 366,
+        "schema_images": [
+            {"path": "images/Keep_Garden-Header-1200.webp", "width": 1200, "height": 628},
+            {"path": "images/Keep_Garden-Header-700.jpg", "width": 700, "height": 366},
+        ],
         "image_alt": "Tomato plant leaves and fruit showing dark disease lesions in a garden bed",
         "cta": {
             "heading": "Test a Leaf Photo with HelpForFarmer",
@@ -226,6 +230,10 @@ BLOG_POSTS = [
         "image": "images/cloud-weather-with-sun-and-rain-vector-17952012-700.jpg",
         "image_width": 700,
         "image_height": 682,
+        "schema_images": [
+            {"path": "images/cloud-weather-with-sun-and-rain-vector-17952012-1000.webp", "width": 1000, "height": 974},
+            {"path": "images/cloud-weather-with-sun-and-rain-vector-17952012-700.jpg", "width": 700, "height": 682},
+        ],
         "image_alt": "Illustration of sun, rain cloud, and changing sky conditions for agricultural weather forecasting",
         "cta": {
             "heading": "Check Local Conditions Before You Head to the Field",
@@ -431,6 +439,10 @@ BLOG_POSTS = [
         "image": "images/close-up-700.jpg",
         "image_width": 700,
         "image_height": 550,
+        "schema_images": [
+            {"path": "images/close-up-1170.webp", "width": 1170, "height": 920},
+            {"path": "images/close-up-700.jpg", "width": 700, "height": 550},
+        ],
         "image_alt": "Farmer holding a digital tablet beside green crop leaves to access AI crop guidance",
         "cta": {
             "heading": "Try HelpForFarmer's Ask-AI Assistant Now",

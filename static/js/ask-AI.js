@@ -41,10 +41,9 @@ document.addEventListener('DOMContentLoaded', function() {
       
       displayResults(response);
       
-      // resultContainer.scrollIntoView({ behavior: 'smooth' });
-      const resultTop = resultContainer.offsetTop;
-      const viewportHeight = window.innerHeight;
-      const scrollPosition = resultTop - (viewportHeight * 0.33);
+      const navEl = document.querySelector('nav.site-nav, nav:not(.breadcrumb-nav)');
+      const navOffset = navEl ? navEl.getBoundingClientRect().height + 16 : 90;
+      const scrollPosition = Math.max(0, resultContainer.getBoundingClientRect().top + window.scrollY - navOffset);
       window.scrollTo({
         top: scrollPosition,
         behavior: 'smooth'

@@ -72,11 +72,91 @@ nav:not(.breadcrumb-nav) {
   box-sizing: border-box;
 }
 
-.logo {
-  font-size: 1.5rem;
-  font-weight: bold;
-  margin-right: 2rem; 
+.nav-top-row {
+  display: flex;
+  align-items: center;
   flex-shrink: 0;
+}
+
+.logo-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  padding: 0 10px;
+  overflow: hidden;
+  margin: -4px 1.25rem -4px 0;
+  flex-shrink: 0;
+  text-decoration: none;
+  background-color: rgba(255, 255, 255, 0.95);
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+
+.brand-logo-img {
+  display: block;
+  height: 92px;
+  width: auto;
+  max-width: none;
+  flex-shrink: 0;
+}
+
+.logo-link:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+nav.site-nav button.nav-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  padding: 8px;
+  margin: 0;
+  background-color: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: none;
+  transform: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+nav.site-nav button.nav-toggle:hover {
+  background-color: rgba(255, 255, 255, 0.26);
+  transform: none;
+  box-shadow: none;
+}
+
+nav.site-nav button.nav-toggle:focus-visible,
+.button-nav:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.nav-toggle-bar {
+  display: block;
+  width: 22px;
+  height: 2.5px;
+  border-radius: 2px;
+  background-color: #ffffff;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+nav.site-nav.is-open .nav-toggle-bar:nth-child(1) {
+  transform: translateY(7.5px) rotate(45deg);
+}
+
+nav.site-nav.is-open .nav-toggle-bar:nth-child(2) {
+  opacity: 0;
+}
+
+nav.site-nav.is-open .nav-toggle-bar:nth-child(3) {
+  transform: translateY(-7.5px) rotate(-45deg);
 }
 
 
@@ -230,6 +310,75 @@ nav:not(.breadcrumb-nav) {
   transform: scale(0.98);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+@media (max-width: 960px) {
+  .page-home {
+    margin: 16px 20px 20px;
+    padding: 2.25rem 1.75rem 6rem;
+    background-position: center;
+  }
+
+  .page-home h1 {
+    font-size: 2rem;
+    line-height: 1.25;
+    margin: 0 0 0.75rem;
+  }
+
+  .page-home p {
+    font-size: 1.02rem;
+    max-width: 620px;
+    margin: 0;
+  }
+
+  .card-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    padding: 16px 20px;
+  }
+
+  .home-overview,
+  .home-faq {
+    padding: 0 20px;
+  }
+
+  .home-overview-inner {
+    padding: 24px 22px;
+  }
+
+  .home-faq-inner {
+    padding: 26px 22px;
+  }
+
+  .home-faq-item {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 560px) {
+  .page-home {
+    margin: 12px 14px 16px;
+    padding: 1.5rem 1.25rem 4rem;
+    border-radius: 10px;
+  }
+
+  .page-home h1 {
+    font-size: 1.6rem;
+  }
+
+  .page-home p {
+    font-size: 0.95rem;
+  }
+
+  .card-container {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 12px 14px;
+  }
+
+  .card img {
+    height: 190px;
+  }
 }
 
 /* Homepage Digital Agriculture Overview */
@@ -440,24 +589,96 @@ footer {
   margin-top: 2rem;
 }
 
-/* Add media query for smaller screens */
-@media (max-width: 768px) {
-  nav:not(.breadcrumb-nav) {
-    padding: 1rem;
-  }
-  
-  .nav-links {
-    gap: 0.3rem;
-  }
-  
+/* Keep single-row desktop nav at 1280px without wrapping */
+@media (max-width: 1360px) and (min-width: 961px) {
   .button-nav {
-    padding: 6px 10px;
-    font-size: 0.9rem;
+    padding: 8px 11px;
+    font-size: 1.02rem;
+    white-space: nowrap;
   }
-  
-  .AC {
-    padding: 6px 10px;
-    font-size: 0.9rem;
+}
+
+/* Responsive Navigation (Android Tablet 800px & Android Phone 412px) */
+@media (max-width: 960px) {
+  nav.site-nav,
+  nav:not(.breadcrumb-nav) {
+    position: sticky;
+    top: 0;
+    left: auto;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0.65rem 1rem;
+    gap: 0;
+    max-height: 100vh;
+    overflow-y: auto;
+  }
+
+  .nav-top-row {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .logo-link {
+    height: 46px;
+    padding: 0 8px;
+    margin: -1px 0;
+    border-radius: 8px;
+  }
+
+  .brand-logo-img {
+    height: 82px;
+  }
+
+  nav.site-nav button.nav-toggle {
+    display: inline-flex;
+  }
+
+  .nav-links {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 0.35rem;
+    margin: 0.75rem 0 0.25rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
+  }
+
+  nav.site-nav.is-open .nav-links {
+    display: flex;
+  }
+
+  .nav-links li {
+    width: 100%;
+  }
+
+  .button-nav {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: left;
+    padding: 11px 14px;
+    min-height: 44px;
+    font-size: 1rem;
+    color: #ffffff;
+    background-color: rgba(0, 0, 0, 0.14);
+  }
+
+  .button-nav:hover,
+  .button-nav:focus-visible {
+    background-color: #1f5f21;
+    color: #ffffff;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-toggle-bar,
+  .button-nav,
+  .card,
+  .home-faq-item {
+    transition: none;
   }
 }
 
@@ -539,39 +760,12 @@ footer {
 }
 
 @media (max-width: 960px) {
-  .error-404-body nav:not(.breadcrumb-nav) {
-    position: sticky;
-    top: 0;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.65rem;
-    padding: 0.85rem 1rem;
-  }
-
-  .error-404-body .logo {
-    margin-right: 0;
-    width: 100%;
-    text-align: center;
-    font-size: 1.35rem;
-  }
-
-  .error-404-body .nav-links {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.35rem;
-  }
-
   .error-404-main {
     padding: 24px 16px 20px;
   }
 }
 
 @media (max-width: 480px) {
-  .error-404-body .button-nav {
-    padding: 5px 9px;
-    font-size: 0.85rem;
-  }
-
   .error-404-card {
     padding: 32px 20px;
   }

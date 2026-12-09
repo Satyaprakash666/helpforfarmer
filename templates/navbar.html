@@ -1,6 +1,28 @@
-<nav>
-    <div class="logo">HelpForFarmer</div>
-    <ul class="nav-links">
+<nav class="site-nav" aria-label="Main navigation">
+    <div class="nav-top-row">
+      <a href="/" class="logo-link">
+        <img
+          src="{{ url_for('static', filename='images/helpforfarmer-logo.webp') }}"
+          alt="Help For Farmer"
+          class="brand-logo-img"
+          width="1493"
+          height="640"
+          decoding="async"
+        >
+      </a>
+      <button
+        type="button"
+        class="nav-toggle"
+        aria-expanded="false"
+        aria-controls="primary-nav-links"
+        aria-label="Toggle navigation menu"
+      >
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+      </button>
+    </div>
+    <ul id="primary-nav-links" class="nav-links">
       <li><a href="/" class="button-nav">Home</a></li>
       <li><a href="/tools" class="button-nav">Tools info</a></li>
       <li><a href="/disease" class="button-nav">Disease Prediction</a></li>

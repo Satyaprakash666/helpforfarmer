@@ -1,13 +1,10 @@
 User-agent: *
 Allow: /
 
-# Block API and internal endpoints
+# Block POST-only inference/proxy APIs and internal config endpoint
 Disallow: /predict
 Disallow: /get-cold-storage
 Disallow: /get_crop_info
-Disallow: /get-tools
 Disallow: /get-api-key
-Disallow: /navbar
-Disallow: /footer
 
 Sitemap: https://helpforfarmer.app/sitemap.xml
