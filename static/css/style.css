@@ -779,8 +779,7 @@ footer {
     align-items: stretch;
   }
 
-  .error-404-actions .btn-primary-seo,
-  .error-404-actions .btn-secondary-seo {
+  .error-404-actions .btn-primary-seo {
     width: 100%;
     box-sizing: border-box;
     text-align: center;
