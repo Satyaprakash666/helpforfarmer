@@ -2,11 +2,13 @@
     <div class="nav-top-row">
       <a href="/" class="logo-link">
         <img
-          src="{{ url_for('static', filename='images/helpforfarmer-logo.webp') }}"
+          src="{{ url_for('static', filename='images/helpforfarmer-logo-268.webp') }}"
+          srcset="{{ url_for('static', filename='images/helpforfarmer-logo-268.webp') }} 268w, {{ url_for('static', filename='images/helpforfarmer-logo-430.webp') }} 430w"
+          sizes="(max-width: 960px) 191px, 215px"
           alt="Help For Farmer"
           class="brand-logo-img"
-          width="1493"
-          height="640"
+          width="268"
+          height="115"
           decoding="async"
         >
       </a>

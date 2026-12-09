@@ -1,9 +1,6 @@
 const rootUrl = '';
 
-console.log('navbar.js loaded');
-
 function redirectToPage(url) {
-    console.log('Redirecting to:', url);
     window.history.pushState({}, '', url);
     
     const headers = new Headers({
@@ -17,14 +14,12 @@ function redirectToPage(url) {
         credentials: 'same-origin'
     })
     .then(response => {
-        console.log('Response status:', response.status);
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
         return response.text();
     })
     .then(html => {
-        console.log('Received HTML response');
         const tempDiv = document.createElement('div');
         tempDiv.innerHTML = html;
         
@@ -33,16 +28,13 @@ function redirectToPage(url) {
         if (mainContainer) {
             const newContent = tempDiv.querySelector('.container');
             if (newContent) {
-                console.log('Updating content');
                 mainContainer.innerHTML = newContent.innerHTML;
                 
                 if (url.includes('/tools')) {
-                    console.log('Initializing tools page');
                     if (typeof loadTools === 'function') {
                         loadTools();
                     }
                 } else if (url.includes('/disease')) {
-                    console.log('Initializing disease page');
                     if (typeof initDiseasePage === 'function') {
                         initDiseasePage();
                     }
@@ -135,7 +127,6 @@ function loadNavbar() {
         setupMobileNav();
         return;
     }
-    console.log('Loading navbar HTML');
     fetch(`${rootUrl}/navbar`)
         .then(response => {
             if (!response.ok) {
@@ -144,9 +135,7 @@ function loadNavbar() {
             return response.text();
         })
         .then(data => {
-            console.log('Navbar HTML received');
             navbarPlaceholder.innerHTML = data;
-            console.log('Navbar HTML loaded');
             setupNavButtons();
             setupMobileNav();
         })
@@ -154,23 +143,19 @@ function loadNavbar() {
 }
 
 function setupNavButtons() {
-    console.log('Setting up navigation buttons');
     const navButtons = document.querySelectorAll('.button-nav');
-    console.log('Found buttons:', navButtons.length);
-    
+
     navButtons.forEach(button => {
-        const newButton = button.cloneNode(true);
-        button.parentNode.replaceChild(newButton, button);
-        
-        newButton.addEventListener('click', function(e) {
+        if (button.dataset.navBound === 'true') {
+            return;
+        }
+        button.dataset.navBound = 'true';
+        button.addEventListener('click', function(e) {
             e.preventDefault();
             setMobileNavState(false);
             const url = this.getAttribute('href');
-            console.log('Button clicked, URL:', url);
             if (url) {
                 window.location.href = `${rootUrl}` + url;
-            } else {
-                console.error('No URL found for button');
             }
         });
     });
@@ -185,7 +170,6 @@ function loadFooter() {
     if (footerPlaceholder.children.length > 0) {
         return;
     }
-    console.log('Loading footer HTML');
     fetch(`${rootUrl}/footer`)
         .then(response => {
             if (!response.ok) {
@@ -195,13 +179,11 @@ function loadFooter() {
         })
         .then(data => {
             footerPlaceholder.innerHTML = data;
-            console.log('Footer HTML loaded');
         })
         .catch(error => console.error("Error loading the footer:", error));
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    console.log('DOM content loaded');
     loadNavbar();
     loadFooter();
 });

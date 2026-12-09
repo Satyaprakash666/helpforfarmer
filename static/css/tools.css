@@ -11,6 +11,12 @@ body {
     flex-direction: column;
 }
 
+main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
 .container {
     width: 98%;
     max-width: 1400px;

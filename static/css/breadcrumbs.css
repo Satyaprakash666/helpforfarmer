@@ -107,15 +107,19 @@
 
 /* Harmonize spacing for the content block immediately following the breadcrumb */
 .site-breadcrumb-shell + .container,
-.site-breadcrumb-shell + .page {
+.site-breadcrumb-shell + .page,
+.site-breadcrumb-shell + main > .container:first-child,
+.site-breadcrumb-shell + main > .page:first-child {
   margin-top: 16px;
 }
 
-.site-breadcrumb-shell + .page {
+.site-breadcrumb-shell + .page,
+.site-breadcrumb-shell + main > .page:first-child {
   padding-top: 0;
 }
 
-.site-breadcrumb-shell + .hero {
+.site-breadcrumb-shell + .hero,
+.site-breadcrumb-shell + main > .hero:first-child {
   margin-top: 14px;
 }
 
@@ -138,7 +142,8 @@
     padding: 0 14px;
   }
 
-  .site-breadcrumb-shell + .page {
+  .site-breadcrumb-shell + .page,
+  .site-breadcrumb-shell + main > .page:first-child {
     margin-top: 12px;
     padding-top: 0;
   }
@@ -227,68 +232,4 @@
   .related-links-grid {
     grid-template-columns: 1fr;
   }
-}
-
-/* Footer Navigation Links */
-.site-footer {
-  background-color: #263238;
-  color: #ffffff;
-  text-align: center;
-  padding: 1.5rem 1rem;
-  margin-top: 2rem;
-  font-family: 'Poppins', sans-serif;
-}
-
-.footer-nav-links {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.65rem 1.25rem;
-  margin: 0 auto 0.9rem;
-  padding: 0;
-  max-width: 1100px;
-}
-
-.footer-nav-links a {
-  color: #c8e6c9;
-  text-decoration: none;
-  font-size: 0.92rem;
-  font-weight: 500;
-}
-
-.footer-nav-links a:hover,
-.footer-nav-links a:focus {
-  color: #ffffff;
-  text-decoration: underline;
-}
-
-.footer-contact {
-  margin: 0 0 0.45rem;
-  font-size: 0.9rem;
-  color: #e0e7ea;
-}
-
-.footer-contact a {
-  color: #c8e6c9;
-  text-decoration: none;
-  font-weight: 500;
-  overflow-wrap: anywhere;
-}
-
-.footer-nav-links a {
-  display: inline-block;
-  padding: 4px 2px;
-}
-
-.footer-contact a:hover,
-.footer-contact a:focus {
-  color: #ffffff;
-  text-decoration: underline;
-}
-
-.footer-copy {
-  margin: 0;
-  font-size: 0.88rem;
-  color: #cfd8dc;
 }

@@ -16,16 +16,18 @@
 
   {% include 'partials/breadcrumbs.html' %}
 
+  <main>
   <div class="container">
     <h1>New Tools & Technologies</h1>
     <div id="tool-container"></div>
   </div>
+  </main>
 
   {% include 'partials/related_links.html' %}
 
   <div id="footer-placeholder">{% include 'footer.html' %}</div>
 
-  <script src="{{ url_for('static', filename='js/tools.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/navbar.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/tools.js') }}" defer></script>
 </body>
 </html>

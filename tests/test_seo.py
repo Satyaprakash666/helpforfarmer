@@ -29,6 +29,9 @@ class HTMLSEOInspector(HTMLParser):
         self.links = []
         self.link_attrs = []
         self.images = []
+        self.main_count = 0
+        self._main_depth = 0
+        self.nested_main = False
 
         self.headings = []
         self._current_heading_level = None
@@ -97,6 +100,11 @@ class HTMLSEOInspector(HTMLParser):
                     "loading": attr_dict.get("loading"),
                 }
             )
+        elif tag_lower == "main":
+            if self._main_depth > 0:
+                self.nested_main = True
+            self.main_count += 1
+            self._main_depth += 1
         elif tag_lower in {"h1", "h2", "h3", "h4", "h5", "h6"}:
             self._current_heading_level = int(tag_lower[1])
             self._current_heading_text = []
@@ -135,6 +143,9 @@ class HTMLSEOInspector(HTMLParser):
                 }
             )
             self._in_breadcrumb_item = False
+        elif tag_lower == "main":
+            if self._main_depth > 0:
+                self._main_depth -= 1
         elif (
             tag_lower in {"h1", "h2", "h3", "h4", "h5", "h6"}
             and self._current_heading_level == int(tag_lower[1])
@@ -616,11 +627,13 @@ class SEOFundamentalsTestCase(unittest.TestCase):
                 res = self.client.get(link, follow_redirects=False)
                 self.assertEqual(res.status_code, 200, f"Internal link {link} on {route} returned {res.status_code}")
 
-            self.assertIn("css/breadcrumbs.css", html)
             if route != "/":
+                self.assertIn("css/breadcrumbs.css", html)
                 self.assertIn('class="site-breadcrumb-shell"', html)
                 self.assertIn('class="related-resources"', html)
             else:
+                self.assertNotIn("css/breadcrumbs.css", html)
+                self.assertNotIn("css/blog.css", html)
                 self.assertNotIn('class="site-breadcrumb-shell"', html)
                 self.assertNotIn("onclick=\"window.location.href", html)
 
@@ -849,6 +862,92 @@ class SEOFundamentalsTestCase(unittest.TestCase):
     def test_site_url_normalization(self):
         with patch.dict(os.environ, {"SITE_URL": "http://helpforfarmer.app/"}):
             self.assertEqual(flask_app.get_site_url(), "https://helpforfarmer.app")
+
+    def test_single_main_landmark_on_every_page(self):
+        for route, _ in self.PUBLIC_ROUTES:
+            _, parser = self._inspect_route(route)
+            self.assertEqual(parser.main_count, 1, f"{route} must have exactly 1 <main> landmark")
+            self.assertFalse(parser.nested_main, f"{route} must not contain nested <main> landmarks")
+
+        res_404 = self.client.get("/nonexistent-page")
+        self.assertEqual(res_404.status_code, 404)
+        parser_404 = HTMLSEOInspector()
+        parser_404.feed(res_404.get_data(as_text=True))
+        self.assertEqual(parser_404.main_count, 1, "404 page must have exactly 1 <main> landmark")
+        self.assertFalse(parser_404.nested_main, "404 page must not contain nested <main> landmarks")
+
+    def test_optimized_brand_logo_and_blog_card_images(self):
+        logo_268 = os.path.join(flask_app.app.static_folder, "images", "helpforfarmer-logo-268.webp")
+        logo_430 = os.path.join(flask_app.app.static_folder, "images", "helpforfarmer-logo-430.webp")
+        self.assertTrue(os.path.isfile(logo_268))
+        self.assertTrue(os.path.isfile(logo_430))
+        with Image.open(logo_268) as im268:
+            self.assertEqual(im268.format, "WEBP")
+            self.assertEqual(im268.size, (268, 115))
+        with Image.open(logo_430) as im430:
+            self.assertEqual(im430.format, "WEBP")
+            self.assertEqual(im430.size, (430, 184))
+
+        for obsolete in ("helpforfarmer-logo.webp", "helpforfarmer-logo-desktop.webp", "helpforfarmer-logo-3.webp"):
+            self.assertFalse(
+                os.path.isfile(os.path.join(flask_app.app.static_folder, "images", obsolete)),
+                f"Obsolete logo {obsolete} should be removed",
+            )
+
+        nav_html, _ = self._inspect_route("/navbar")
+        self.assertIn("/static/images/helpforfarmer-logo-268.webp", nav_html)
+        self.assertIn("/static/images/helpforfarmer-logo-430.webp 430w", nav_html)
+        self.assertIn('width="268"', nav_html)
+        self.assertIn('height="115"', nav_html)
+        self.assertIn('alt="Help For Farmer"', nav_html)
+
+        blogs_400 = os.path.join(flask_app.app.static_folder, "images", "farming-blogs-card-400.webp")
+        self.assertTrue(os.path.isfile(blogs_400))
+        with Image.open(blogs_400) as im_blog:
+            self.assertEqual(im_blog.size, (400, 225))
+        self.assertLess(os.path.getsize(blogs_400), 12500)
+
+    def test_homepage_critical_path_and_asset_loading(self):
+        home_html, _ = self._inspect_route("/")
+        self.assertIn("GTM-N6NQSFPW", home_html)
+        self.assertIn("poppins-400-latin.woff2", home_html)
+        self.assertIn("poppins-700-latin.woff2", home_html)
+        self.assertIn('rel="preload" as="image" type="image/avif"', home_html)
+        self.assertIn('fetchpriority="high"', home_html)
+        self.assertIn('media="print" onload="this.media=\'all\'"', home_html)
+        self.assertNotIn("css/breadcrumbs.css", home_html)
+        self.assertNotIn("css/blog.css", home_html)
+        self.assertNotIn("js/script.js", home_html)
+        self.assertIn('src="/static/js/navbar.js" defer', home_html)
+
+        for route, _ in self.PUBLIC_ROUTES:
+            html, _ = self._inspect_route(route)
+            if route.startswith("/blog/"):
+                self.assertIn("css/blog.css", html)
+            else:
+                self.assertNotIn("css/blog.css", html, f"{route} should not load blog.css")
+
+    def test_static_cache_headers_and_dynamic_html(self):
+        font_res = self.client.get("/static/fonts/poppins-400-latin.woff2")
+        self.assertEqual(font_res.status_code, 200)
+        self.assertIn("max-age=31536000", font_res.headers.get("Cache-Control", ""))
+        self.assertIn("immutable", font_res.headers.get("Cache-Control", ""))
+        font_res.close()
+
+        img_res = self.client.get("/static/images/helpforfarmer-logo-268.webp")
+        self.assertEqual(img_res.status_code, 200)
+        self.assertIn("max-age=2592000", img_res.headers.get("Cache-Control", ""))
+        img_res.close()
+
+        css_res = self.client.get("/static/css/style.css")
+        self.assertEqual(css_res.status_code, 200)
+        self.assertIn("max-age=86400", css_res.headers.get("Cache-Control", ""))
+        css_res.close()
+
+        home_res = self.client.get("/")
+        self.assertEqual(home_res.status_code, 200)
+        self.assertNotIn("immutable", home_res.headers.get("Cache-Control", ""))
+        home_res.close()
 
 
 if __name__ == "__main__":

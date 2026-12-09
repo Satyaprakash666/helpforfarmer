@@ -18,6 +18,7 @@
 
   {% include 'partials/breadcrumbs.html' %}
 
+  <main>
   <!-- AI Content -->
   <section class="page">
     <div class="hero-section">
@@ -145,14 +146,14 @@
       </div>
     </div>
   </section>
+  </main>
 
   {% include 'partials/related_links.html' %}
 
   <!-- Footer -->
   <div id="footer-placeholder">{% include 'footer.html' %}</div>
-  <script src="{{ url_for('static', filename='js/ask-AI.js') }}"></script>  
-  
-  <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/navbar.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/ask-AI.js') }}" defer></script>  
 
 </body>
 </html>

@@ -18,6 +18,7 @@
 
   {% include 'partials/breadcrumbs.html' %}
 
+  <main>
   <section class="hero">
     <div class="hero-content">
       <h1>About HelpForFarmer and Our Digital Agriculture Mission</h1>
@@ -60,6 +61,7 @@
       </div>
     </div>
   </section>
+  </main>
 
 
 
@@ -117,7 +119,7 @@
   
   
 
-  <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/navbar.js') }}" defer></script>
   
 </body>
 </html>

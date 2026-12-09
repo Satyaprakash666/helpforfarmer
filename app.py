@@ -922,6 +922,19 @@ def get_crop_info():
         return jsonify({"error": str(e)}), 500
 
 
+@app.after_request
+def add_static_cache_headers(response):
+    """Apply appropriate Cache-Control headers to static assets without caching HTML."""
+    if response.status_code == 200 and request.path.startswith("/static/"):
+        if request.path.startswith("/static/fonts/"):
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        elif request.path.startswith("/static/images/"):
+            response.headers["Cache-Control"] = "public, max-age=2592000"
+        elif request.path.startswith(("/static/css/", "/static/js/")):
+            response.headers["Cache-Control"] = "public, max-age=86400"
+    return response
+
+
 @app.errorhandler(404)
 def page_not_found(error):
     return render_template('404.html'), 404

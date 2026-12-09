@@ -9,7 +9,6 @@
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
   <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}">
   <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/breadcrumbs.css') }}">
-  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/blog.css') }}">
 </head>
 <body class="error-404-body">
   <div id="navbar-placeholder">{% include 'navbar.html' %}</div>
@@ -71,6 +70,6 @@
 
   <div id="footer-placeholder">{% include 'footer.html' %}</div>
 
-  <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/navbar.js') }}" defer></script>
 </body>
 </html>

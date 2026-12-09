@@ -17,6 +17,7 @@
 
     {% include 'partials/breadcrumbs.html' %}
 
+    <main>
     <!-- <h2>Find Nearest Cold Storage</h2> -->
     
     <div class="container">
@@ -124,11 +125,12 @@
             </div>
         </div>
     </section>
+    </main>
 
     {% include 'partials/related_links.html' %}
 
     <div id="footer-placeholder">{% include 'footer.html' %}</div>
-    <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/navbar.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/storage.js') }}"></script>
 
     <!-- Google Maps API -->
